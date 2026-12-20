@@ -1,6 +1,6 @@
 -- Bambam's Big Job Hunt — daily job leads.
 -- Run once in Supabase: SQL Editor → New query → paste → Run.
--- Run it AFTER Bambam has created her account (it links the feed to her).
+-- Run it AFTER Bambam has created her account, with her email filled in at the bottom.
 --
 -- How it works:
 --   * public.leads holds job ads; she can read, add-to-applications and dismiss her own.
@@ -105,13 +105,17 @@ revoke all on function public.lead_links(text) from public;
 grant execute on function public.add_leads(text, jsonb) to anon, authenticated;
 grant execute on function public.lead_links(text) to anon, authenticated;
 
--- Create a feed token for the first account (Bambam's) if there isn't one yet, then show it.
+-- Link the daily search to Bambam's account.
+-- >>> Replace the email below with the one Bambam signed up with, then run. <<<
+-- Running it again with a different email moves the feed to that account.
+delete from public.lead_feed
+ where user_id <> (select id from auth.users where lower(email) = lower('BAMBAM_EMAIL_HERE'));
+
 insert into public.lead_feed (token, user_id)
 select replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), id
   from auth.users
- where not exists (select 1 from public.lead_feed)
- order by created_at
- limit 1;
+ where lower(email) = lower('BAMBAM_EMAIL_HERE')
+   and not exists (select 1 from public.lead_feed f where f.user_id = auth.users.id);
 
 select f.token as feed_token, u.email as linked_to
   from public.lead_feed f join auth.users u on u.id = f.user_id;
