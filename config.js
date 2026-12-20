@@ -4,6 +4,6 @@
 // row-level security only lets each signed-in person read and write their own row.
 // Never put the "service_role" / secret key here.
 window.TRACKER_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://ndsvyocshkpxzyqhvfgn.supabase.co",
+  supabaseAnonKey: "sb_publishable_VGUeMb2KXX1nEOtSOkM_Rw_XX7XXNb5"
 };
