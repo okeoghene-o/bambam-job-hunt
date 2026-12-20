@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>try{var p=localStorage.getItem('bbh-palette');if(p&&p!=='bubblegum')document.documentElement.dataset.palette=p}catch(e){}</script>
 </head>
 <body>
 
@@ -82,6 +83,14 @@
         <summary>Account</summary>
         <div class="menu">
           <div class="sub" id="acctEmail"></div>
+          <div class="label">Colours</div>
+          <div class="swatches" id="swatches" role="group" aria-label="Colour theme">
+            <button type="button" class="swatch" data-pal="bubblegum" aria-label="Bubblegum" title="Bubblegum" style="--a:#e05a96;--b:#8b6bc0"></button>
+            <button type="button" class="swatch" data-pal="strawberry" aria-label="Strawberry milk" title="Strawberry milk" style="--a:#e65b7d;--b:#f29a72"></button>
+            <button type="button" class="swatch" data-pal="lavender" aria-label="Lavender dream" title="Lavender dream" style="--a:#8a5fd6;--b:#e070ad"></button>
+            <button type="button" class="swatch" data-pal="peach" aria-label="Peach and mint" title="Peach and mint" style="--a:#ec7a5c;--b:#47b39b"></button>
+            <button type="button" class="swatch" data-pal="blueberry" aria-label="Blueberry sky" title="Blueberry sky" style="--a:#5b82e0;--b:#c463b3"></button>
+          </div>
           <label class="filebtn" id="photoAddLabel">Add your photo<input type="file" id="photoFile" accept="image/*"></label>
           <button type="button" id="photoRemove" hidden>Remove photo</button>
           <label class="filebtn" id="mascotAddLabel">Choose a cheer squad picture<input type="file" id="mascotFile" accept="image/*"></label>
@@ -100,6 +109,9 @@
   <section class="hero" aria-label="Welcome">
     <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>
     <svg class="leaf two" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>
+    <svg class="spark" style="top:18px;left:46%" viewBox="0 0 20 20" aria-hidden="true"><use href="#spark"/></svg>
+    <svg class="spark s2" style="bottom:22px;left:38%" viewBox="0 0 20 20" aria-hidden="true"><use href="#spark"/></svg>
+    <svg class="spark s3" style="top:30px;right:30%" viewBox="0 0 20 20" aria-hidden="true"><use href="#spark"/></svg>
     <div class="hero-main">
       <div class="hello"><img id="heroPhoto" class="avatar" alt="" hidden><h1 id="greet">Hello, Bambam</h1></div>
       <div class="hero-line" id="heroLine">CAD 100,000+ role in Canada, starting by February.</div>
@@ -279,6 +291,7 @@
       <path d="M92 104 L120 100" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
     </g>
   </symbol>
+  <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z"/></symbol>
   <symbol id="leaf" viewBox="0 0 100 100"><polygon points="50,4 58,22 68,16 66,36 82,28 78,40 94,42 80,54 86,62 62,62 54,70 54,96 46,96 46,70 38,62 14,62 20,54 6,42 22,40 18,28 34,36 32,16 42,22"/></symbol>
 </svg>
 

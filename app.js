@@ -28,6 +28,8 @@
     if (d.weeks && typeof d.weeks === 'object' && !Array.isArray(d.weeks)) out.weeks = d.weeks;
     out.mode = d.mode === 'emp' ? 'emp' : 'free';
     if (typeof d.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo) && d.photo.length < 400000) out.photo = d.photo;
+    var PALS = ['bubblegum', 'strawberry', 'lavender', 'peach', 'blueberry'];
+    if (PALS.indexOf(d.palette) > -1) out.palette = d.palette;
     if (typeof d.mascot === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.mascot) && d.mascot.length < 400000) out.mascot = d.mascot;
     out.view = d.view === 'table' ? 'table' : 'board';
     out.apps.forEach(function (a) {
@@ -573,7 +575,21 @@
   }
   window.addEventListener('hashchange', route);
 
-  function renderAll() { renderHero(); renderStats(); renderApps(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+  function renderAll() { applyPalette(); renderHero(); renderStats(); renderApps(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+
+  /* ---------- colour theme ---------- */
+  function applyPalette() {
+    var p = state.palette || 'bubblegum';
+    if (p === 'bubblegum') delete document.documentElement.dataset.palette; else document.documentElement.dataset.palette = p;
+    try { localStorage.setItem('bbh-palette', p); } catch (e) { }
+    document.querySelectorAll('.swatch').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pal === p); });
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b8336a';
+  }
+  $('swatches').addEventListener('click', function (e) {
+    var b = e.target.closest('.swatch'); if (!b) return;
+    state.palette = b.dataset.pal; applyPalette(); save();
+  });
 
   /* ---------- photo ---------- */
   $('photoFile').addEventListener('change', function (e) {
