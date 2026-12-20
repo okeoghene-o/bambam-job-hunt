@@ -1,6 +1,6 @@
 # Bambam's Big Job Hunt
 
-A personal job-search tracker for a CAD 100k+ role in Canada: applications board, follow-up reminders, interview prep and story bank, wins wall, the 13-week plan and the weekly hours split.
+A personal job-search tracker for a CAD 100k+ role in Canada: applications board, daily job leads, follow-up reminders, interview prep and story bank, wins wall, the 13-week plan and the weekly hours split, with a cheer squad to keep her going.
 
 It's a plain static site (HTML, CSS, JavaScript) hosted on GitHub Pages. Sign-in and data storage use a free [Supabase](https://supabase.com) project. Each person's data is private to their own login.
 
@@ -27,6 +27,10 @@ In this repo: **Settings → Pages → Build and deployment → Source: Deploy f
 2. In Supabase: **Authentication → Sign In / Providers → Email** (or **Authentication → Settings**), turn **off "Allow new users to sign up"**. Nobody else can then create an account on this app.
 3. To bring over older data, use **Account → Restore from a backup** in the app and pick the backup `.json` file.
 
+### 5. Switch on daily job leads
+1. After Bambam's account exists, open **SQL Editor → New query**, paste everything in [`supabase/leads.sql`](supabase/leads.sql), and click **Run**.
+2. The result shows a **feed_token** linked to her email. Give that token to the daily search (it can only add job leads and list links she has already seen; it can't read or change anything else).
+
 ## Using it on a phone
 Open the address in Safari (iPhone) or Chrome (Android) and choose **Add to Home Screen**. It opens like an app.
 
@@ -39,3 +43,4 @@ Open the address in Safari (iPhone) or Chrome (Android) and choose **Add to Home
 - `app.js` – app logic, sign-in and saving
 - `config.js` – Supabase connection details
 - `supabase/schema.sql` – database table and access rules
+- `supabase/leads.sql` – job leads table and the daily search's limited access

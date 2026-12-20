@@ -16,6 +16,8 @@
   var sb = null, user = null;
   var state = blank();
   var loadFailed = false;
+  var leads = [];            // new job leads from public.leads
+  var leadsStatus = 'idle';  // idle | ok | missing | error
 
   /* ---------- helpers ---------- */
   function blank() { return { apps: [], weeks: {}, mode: 'free', view: 'board', wins: [], stories: [] }; }
@@ -25,6 +27,7 @@
     ['apps', 'wins', 'stories'].forEach(function (k) { if (Array.isArray(d[k])) out[k] = d[k].filter(function (x) { return x && typeof x === 'object'; }); });
     if (d.weeks && typeof d.weeks === 'object' && !Array.isArray(d.weeks)) out.weeks = d.weeks;
     out.mode = d.mode === 'emp' ? 'emp' : 'free';
+    if (typeof d.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo) && d.photo.length < 400000) out.photo = d.photo;
     out.view = d.view === 'table' ? 'table' : 'board';
     out.apps.forEach(function (a) {
       if (!a.id) a.id = uid('r');
@@ -87,6 +90,7 @@
   /* Pick up changes made on another device when she comes back to this tab. */
   document.addEventListener('visibilitychange', async function () {
     if (document.visibilityState !== 'visible' || !user || saving || saveTimer || loadFailed) return;
+    loadLeads();
     if ($('dlg').open) return;
     var r = await sb.from('tracker').select('data').eq('user_id', user.id).maybeSingle();
     if (r.error || !r.data) return;
@@ -189,8 +193,58 @@
     chips += st ? '<span class="chip gold">Streak <b>' + st + '</b> week' + (st === 1 ? '' : 's') + ' on target</span>' : '<span class="chip gold">Week <b>' + n + '</b> of 13</span>';
     if (due) chips += '<span class="chip">Follow-ups due <b>' + due + '</b></span>';
     if (state.wins.length) chips += '<span class="chip">Wins <b>' + state.wins.length + '</b></span>';
+    var newToday = leads.filter(function (l) { return l.found === iso(TODAY); }).length;
+    if (newToday) chips += '<a class="chip" href="#leads">New job leads today <b>' + newToday + '</b></a>';
     $('heroChips').innerHTML = chips;
+    var ph = $('heroPhoto');
+    if (state.photo) { ph.src = state.photo; ph.hidden = false; ph.alt = 'Bambam'; } else { ph.hidden = true; ph.removeAttribute('src'); }
+    $('photoRemove').hidden = !state.photo;
+    $('photoAddLabel').firstChild.textContent = state.photo ? 'Change your photo' : 'Add your photo';
+    renderHype();
   }
+
+  /* ---------- cheer squad ---------- */
+  var GENERAL = [
+    'This one\'s for you, Bambam. Nobody else gets to want it for you.',
+    'Rent, groceries, the life you want: grown-up money takes grown-up effort. One more application.',
+    'CAD 100,000 doesn\'t apply for itself. We push, you click Submit.',
+    'Future Bambam is already proud of you. Don\'t keep her waiting.',
+    'Tired is allowed. Quitting isn\'t. Five minutes, one task.',
+    'You\'ve decided harder cases than this. Go.',
+    'Every no gets you closer to the yes.',
+    'Bills are adulting. So is going after the big salary. You\'ve got this.',
+    'Do it for the version of you who\'s already in Canada, paid properly.'
+  ];
+  var hypeIdx = 0;
+  var dayOffset = Math.floor(Date.now() / 86400000) % GENERAL.length;
+  function hypeLines() {
+    var lines = [];
+    var offers = state.apps.filter(function (a) { return a.status === 'Offer'; }).length;
+    var ivs = state.apps.filter(function (a) { return a.status === 'Interview'; }).length;
+    var due = followDue();
+    var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), r = weekRange(n);
+    var tA = parseInt(phaseOf(n).apps, 10), doneA = appsIn(r[0], r[1]);
+    if (offers) lines.push('AN OFFER! We knew it. Now let\'s negotiate that salary up.');
+    if (ivs) lines.push('Interview coming! Practise one STAR story out loud today.');
+    if (due) lines.push(due + ' follow-up' + (due > 1 ? 's are' : ' is') + ' waiting. Send one before anything else.');
+    var fresh = leads.filter(function (l) { return l.found === iso(TODAY); }).length;
+    if (fresh) lines.push(fresh + ' new job lead' + (fresh > 1 ? 's' : '') + ' this morning. Pick the best one and go.');
+    if (cur >= 1 && cur <= 13 && doneA < tA) lines.push('This week\'s target is ' + tA + '. You\'re on ' + doneA + '. We push, you apply.');
+    if (cur >= 1 && cur <= 13 && doneA >= tA) lines.push('Week target smashed! Now send two outreach messages.');
+    return lines.concat(GENERAL.slice(dayOffset), GENERAL.slice(0, dayOffset));
+  }
+  /* On load or after a change, show the most relevant push; tapping cycles through the rest. */
+  function renderHype() {
+    var lines = hypeLines();
+    hypeIdx = 0;
+    $('hypeText').textContent = lines[0];
+  }
+  $('hype').addEventListener('click', function () {
+    var lines = hypeLines();
+    hypeIdx = (hypeIdx + 1) % lines.length;
+    $('hypeText').textContent = lines[hypeIdx];
+    var h = $('hype'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+  });
 
   /* ---------- stats ---------- */
   function renderStats() {
@@ -304,6 +358,74 @@
     moveTo(id, target);
   });
   boardEl.addEventListener('change', function (e) { if (e.target.dataset.st) moveTo(e.target.dataset.st, e.target.value); });
+
+  /* ---------- job leads ---------- */
+  async function loadLeads() {
+    var r;
+    try { r = await sb.from('leads').select('id,link,status,found,closing,data').eq('status', 'new').order('found', { ascending: false }).limit(200); }
+    catch (e) { r = { error: e }; }
+    if (r.error) {
+      leadsStatus = /does not exist|schema cache|relation/i.test(r.error.message || '') ? 'missing' : 'error';
+      leads = [];
+    } else {
+      leadsStatus = 'ok';
+      leads = (r.data || []).map(function (row) {
+        var d = row.data || {};
+        return { id: row.id, link: row.link, found: row.found, closing: row.closing || '', role: d.role || '', employer: d.employer || '', location: d.location || '', track: TRACKS.indexOf(d.track) > -1 ? d.track : TRACKS[0], salary: d.salary || '', s100: ['Yes', 'No', 'Unknown'].indexOf(d.s100) > -1 ? d.s100 : 'Unknown', source: d.source || '', note: d.note || '' };
+      });
+    }
+    renderLeads(); renderHero();
+  }
+  function renderLeads() {
+    var box = $('leadsTable');
+    $('leadsTab').textContent = 'Job leads' + (leads.length ? ' (' + leads.length + ')' : '');
+    if (leadsStatus === 'missing' || leadsStatus === 'idle') {
+      box.innerHTML = '<div class="empty"><h3>Job leads aren\'t switched on yet</h3><p>Once the daily search is connected, new live postings across Canada land here every morning.</p></div>'; return;
+    }
+    if (leadsStatus === 'error') {
+      box.innerHTML = '<div class="empty"><h3>Couldn\'t load job leads</h3><p>Check your connection, then come back to this tab.</p></div>'; return;
+    }
+    if (!leads.length) {
+      box.innerHTML = '<div class="empty"><h3>No new leads right now</h3><p>The daily search adds matching live postings every morning. Each one shows the posted salary and closing date, and a role only counts as 100k+ when the posted range supports it.</p></div>'; return;
+    }
+    var L = leads.slice().sort(function (a, b) { return String(b.found).localeCompare(String(a.found)) || String(a.closing || '9').localeCompare(String(b.closing || '9')); });
+    box.innerHTML = '<table><thead><tr><th>Found</th><th>Role</th><th>Track</th><th>Salary</th><th>Closes</th><th>Eligibility &amp; fit</th><th></th></tr></thead><tbody>' + L.map(function (l) {
+      var cl = '';
+      if (parse(l.closing)) { var left = diff(TODAY, parse(l.closing)); cl = left < 0 ? '<span class="pill bad">Closed</span>' : left <= 3 ? '<span class="pill bad">' + left + ' d left</span>' : ''; }
+      var isNew = l.found === iso(TODAY) ? ' <span class="pill">New today</span>' : '';
+      var u = safeUrl(l.link);
+      return '<tr>' +
+        '<td data-l="Found">' + fmt(l.found) + isNew + '</td>' +
+        '<td class="wide"><b>' + esc(l.role) + '</b><div class="sub">' + esc(l.employer) + (l.location ? ' · ' + esc(l.location) : '') + '</div>' + (u ? '<div class="sub"><a href="' + esc(u) + '" target="_blank" rel="noopener">Posting ↗</a>' + (l.source ? ' · ' + esc(l.source) : '') + '</div>' : '') + '</td>' +
+        '<td class="sub" data-l="Track">' + esc(l.track) + '</td>' +
+        '<td data-l="Salary"><div style="font-size:13px">' + (esc(l.salary) || '<span class="sub">Not posted</span>') + '</div>' + s100pill(l.s100) + '</td>' +
+        '<td data-l="Closes">' + (fmt(l.closing) || '<span class="sub">—</span>') + (cl ? '<div>' + cl + '</div>' : '') + '</td>' +
+        '<td class="sub wide" data-l="Eligibility &amp; fit">' + (esc(l.note) || '—') + '</td>' +
+        '<td class="wide"><div class="flags"><button class="small primary" type="button" data-lead-add="' + esc(l.id) + '">Add to applications</button><button class="small" type="button" data-lead-dis="' + esc(l.id) + '">Dismiss</button></div></td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+  async function setLeadStatus(id, status) {
+    var r;
+    try { r = await sb.from('leads').update({ status: status }).eq('id', id).eq('user_id', user.id); } catch (e) { r = { error: e }; }
+    return !r.error;
+  }
+  $('leadsTable').addEventListener('click', async function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    var id = t.dataset.leadAdd || t.dataset.leadDis; if (!id) return;
+    var l = leads.find(function (x) { return x.id === id; }); if (!l) return;
+    t.disabled = true;
+    if (t.dataset.leadAdd) {
+      if (!(await setLeadStatus(id, 'added'))) { t.disabled = false; saveEl.textContent = 'Couldn\'t add that lead – try again'; return; }
+      state.apps.push({ id: uid('r'), role: l.role, employer: l.employer, location: l.location, track: l.track, status: 'Interested', link: safeUrl(l.link), salary: l.salary, s100: l.s100, closing: parse(l.closing) ? l.closing : '', applied: '', next: '', nextDate: '', contact: '', followed: '', notes: l.note });
+      leads = leads.filter(function (x) { return x.id !== id; });
+      commit(false);
+      saveEl.textContent = 'Added to Applications';
+    } else {
+      if (!(await setLeadStatus(id, 'dismissed'))) { t.disabled = false; saveEl.textContent = 'Couldn\'t dismiss that lead – try again'; return; }
+      leads = leads.filter(function (x) { return x.id !== id; });
+      renderLeads(); renderHero();
+    }
+  });
 
   /* ---------- prep ---------- */
   function renderPrep() {
@@ -438,7 +560,7 @@
   $('modeFree').addEventListener('click', function () { state.mode = 'free'; commit(false); });
 
   /* ---------- tabs ---------- */
-  var TABS = ['apps', 'prep', 'wins', 'plan', 'week'];
+  var TABS = ['apps', 'leads', 'prep', 'wins', 'plan', 'week'];
   function route() {
     var t = (location.hash || '#apps').slice(1); if (TABS.indexOf(t) < 0) t = 'apps';
     TABS.forEach(function (x) { $('tab-' + x).hidden = x !== t; });
@@ -446,7 +568,25 @@
   }
   window.addEventListener('hashchange', route);
 
-  function renderAll() { renderHero(); renderStats(); renderApps(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+  function renderAll() { renderHero(); renderStats(); renderApps(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+
+  /* ---------- photo ---------- */
+  $('photoFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = ''; $('acct').open = false;
+    if (!f || !/^image\//.test(f.type)) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var S = 240, c = document.createElement('canvas'); c.width = c.height = S;
+      var m = Math.min(img.naturalWidth, img.naturalHeight);
+      c.getContext('2d').drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      state.photo = c.toDataURL('image/jpeg', 0.85);
+      commit(false);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); saveEl.textContent = 'That photo couldn\'t be read – try a JPG or PNG'; };
+    img.src = url;
+  });
+  $('photoRemove').addEventListener('click', function () { delete state.photo; $('acct').open = false; commit(false); });
 
   /* ---------- backup: download and restore ---------- */
   $('exportBtn').addEventListener('click', function () {
@@ -574,7 +714,8 @@
     $('acctEmail').textContent = 'Signed in as ' + (user.email || '');
     loadingNow = false;
     show('app'); route(); renderAll();
-    saveEl.textContent = loadFailed ? 'Not connected' : 'All changes saved';
+    loadLeads();
+    saveEl.textContent = loadFailed ? 'Not connected' : 'Saved';
   }
 
   async function init() {
