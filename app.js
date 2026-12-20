@@ -32,6 +32,9 @@
     if (PALS.indexOf(d.palette) > -1) out.palette = d.palette;
     if (typeof d.mascot === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.mascot) && d.mascot.length < 400000) out.mascot = d.mascot;
     out.view = d.view === 'table' ? 'table' : 'board';
+    out.planStart = '2026-12-21';
+    if (d.planStart !== out.planStart && Object.keys(out.weeks).length) { out.oldWeeks = out.weeks; out.weeks = {}; }
+    else if (d.oldWeeks) out.oldWeeks = d.oldWeeks;
     out.apps.forEach(function (a) {
       if (!a.id) a.id = uid('r');
       if (STATUSES.indexOf(a.status) < 0) a.status = 'Interested';
@@ -130,13 +133,14 @@
   }
 
   /* ---------- weeks ---------- */
+  var PLAN_START = '2026-12-21';
   var PH = [
-    { w: [1, 2], name: 'Set-up and first wave', focus: 'Log roles already sent, build the shortlist across all four tracks, start outreach', apps: '5–6', out: '10' },
-    { w: [3, 6], name: 'Full pace', focus: '5–8 tailored applications a week, first screenings, chase every follow-up', apps: '6–8', out: '15' },
-    { w: [7, 9], name: 'Holiday stretch', focus: 'Public-sector applications continue; book January interviews; mock interviews', apps: '4–5', out: '10' },
-    { w: [10, 13], name: 'Interviews and offers', focus: 'Interviews, references, negotiation. Go/no-go on Thu 14 Jan', apps: '5', out: '10' }
+    { w: [1, 2], name: 'Fresh start', focus: 'Holiday weeks: build the shortlist across all four tracks, polish stories, keep public-sector applications going', apps: '4', out: '8' },
+    { w: [3, 6], name: 'Full pace', focus: 'January hiring restart: 6–8 tailored applications a week, first screenings, chase every follow-up', apps: '6–8', out: '15' },
+    { w: [7, 9], name: 'Interviews', focus: 'Keep applying, prepare and practise; go/no-go on Mon 15 Feb', apps: '5', out: '10' },
+    { w: [10, 13], name: 'Offers', focus: 'Final interviews, references, negotiation; start by 1 April', apps: '5', out: '10' }
   ];
-  var W1 = new Date(2026, 10, 9);
+  var W1 = parse(PLAN_START);
   function phaseOf(n) { for (var i = 0; i < PH.length; i++) if (n >= PH[i].w[0] && n <= PH[i].w[1]) return PH[i]; return PH[PH.length - 1]; }
   function weekRange(n) { var s = addDays(W1, (n - 1) * 7); return [s, addDays(s, 6)]; }
   function appsIn(s, e) { return state.apps.filter(function (a) { var d = parse(a.applied); return d && d >= s && d <= e; }).length; }
@@ -181,7 +185,7 @@
   function renderHero() {
     var h = NOW.getHours();
     $('greet').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Bambam';
-    $('daysLeft').textContent = Math.max(0, diff(TODAY, new Date(2027, 1, 1)));
+    $('daysLeft').textContent = Math.max(0, diff(TODAY, new Date(2027, 3, 1)));
     var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), ph = phaseOf(n), r = weekRange(n);
     var tA = parseInt(ph.apps, 10), tO = parseInt(ph.out, 10);
     var doneA = appsIn(r[0], r[1]); var wk = state.weeks['W' + n] || {}; var doneO = wk.out || 0;
@@ -191,7 +195,7 @@
     var ivs = state.apps.filter(function (a) { return a.status === 'Interview'; }).length;
     var line;
     if (offers) line = 'You have ' + offers + ' offer' + (offers > 1 ? 's' : '') + ' on the table. Time to compare and negotiate.';
-    else if (cur < 1) line = 'The plan starts Monday 9 November. Log the roles already sent so the follow-ups start working.';
+    else if (cur < 1) line = 'Fresh start on Monday 21 December. Log the roles already sent so the follow-ups start working.';
     else if (cur > 13) line = 'The 13-week plan has finished. Keep logging roles; the board and follow-ups still work.';
     else if (doneA >= tA) line = 'Week ' + n + ' target hit: ' + doneA + ' applications. Lovely work. Put the extra time into outreach.';
     else line = 'Week ' + n + ': ' + doneA + ' application' + (doneA === 1 ? '' : 's') + ' so far. ' + (tA - doneA) + ' more to reach ' + tA + '.';
@@ -622,7 +626,7 @@
     });
     var pre = state.apps.filter(function (a) { var d = parse(a.applied); return d && d < W1; }).length;
     $('planTable').innerHTML = '<thead><tr><th>Week</th><th>Status</th><th>Applied</th><th>Outreach</th><th>Interviews</th><th>Sunday note</th></tr></thead><tbody>' +
-      (pre ? '<tr><td colspan="6" class="sub">' + pre + ' application' + (pre > 1 ? 's' : '') + ' sent before 9 Nov</td></tr>' : '') + rows + '</tbody>';
+      (pre ? '<tr><td colspan="6" class="sub">' + pre + ' application' + (pre > 1 ? 's' : '') + ' sent before 21 Dec</td></tr>' : '') + rows + '</tbody>';
   }
   $('planTable').addEventListener('change', function (e) {
     var m = e.target.id.match(/^(out|int|note)-(W\d+)$/); if (!m) return;
