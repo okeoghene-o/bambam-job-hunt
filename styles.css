@@ -229,6 +229,7 @@ label input,label select,label textarea{font:inherit;font-weight:400;color:var(-
 .avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--surface);box-shadow:0 4px 14px rgba(122,40,90,.18);flex:none}
 .hype{display:flex;align-items:flex-end;gap:8px;background:none;border:0;padding:0;margin-top:6px;text-align:left;font-weight:400;color:var(--ink);border-radius:18px;max-width:560px}
 .hype-buddy{width:58px;height:68px;flex:none;color:var(--lilac);transition:transform .25s ease}
+.hype-img{width:72px;height:72px;object-fit:contain}
 .hype:hover .hype-buddy,.hype:focus-visible .hype-buddy{transform:translateY(-3px) rotate(-4deg)}
 .bubble{position:relative;background:var(--surface);border-radius:16px 16px 16px 4px;padding:9px 14px;font-size:15px;line-height:1.4;box-shadow:0 4px 14px rgba(122,40,90,.08);display:flex;flex-direction:column;gap:1px;margin-bottom:14px}
 .bubble .who{font-family:var(--f-display);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}

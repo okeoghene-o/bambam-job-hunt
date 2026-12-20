@@ -84,6 +84,8 @@
           <div class="sub" id="acctEmail"></div>
           <label class="filebtn" id="photoAddLabel">Add your photo<input type="file" id="photoFile" accept="image/*"></label>
           <button type="button" id="photoRemove" hidden>Remove photo</button>
+          <label class="filebtn" id="mascotAddLabel">Choose a cheer squad picture<input type="file" id="mascotFile" accept="image/*"></label>
+          <button type="button" id="mascotRemove" hidden>Use the original buddy</button>
           <button type="button" id="exportBtn">Download a backup</button>
           <label class="filebtn">Restore from a backup<input type="file" id="importFile" accept="application/json,.json"></label>
           <button type="button" id="signOutBtn">Sign out</button>
@@ -103,7 +105,8 @@
       <div class="hero-line" id="heroLine">CAD 100,000+ role in Canada, starting by February.</div>
       <div class="chips" id="heroChips"></div>
       <button type="button" class="hype" id="hype" aria-live="polite" title="Tap for another push">
-        <svg class="hype-buddy" viewBox="0 0 120 140" aria-hidden="true"><use href="#buddy-cheer"/></svg>
+        <svg class="hype-buddy" id="hypeSvg" viewBox="0 0 120 140" aria-hidden="true"><use href="#buddy-cheer"/></svg>
+        <img class="hype-buddy hype-img" id="hypeImg" alt="" hidden>
         <span class="bubble"><span class="who">The cheer squad</span><span id="hypeText">This one's for you, Bambam.</span></span>
       </button>
     </div>

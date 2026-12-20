@@ -28,6 +28,7 @@
     if (d.weeks && typeof d.weeks === 'object' && !Array.isArray(d.weeks)) out.weeks = d.weeks;
     out.mode = d.mode === 'emp' ? 'emp' : 'free';
     if (typeof d.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo) && d.photo.length < 400000) out.photo = d.photo;
+    if (typeof d.mascot === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.mascot) && d.mascot.length < 400000) out.mascot = d.mascot;
     out.view = d.view === 'table' ? 'table' : 'board';
     out.apps.forEach(function (a) {
       if (!a.id) a.id = uid('r');
@@ -200,6 +201,10 @@
     if (state.photo) { ph.src = state.photo; ph.hidden = false; ph.alt = 'Bambam'; } else { ph.hidden = true; ph.removeAttribute('src'); }
     $('photoRemove').hidden = !state.photo;
     $('photoAddLabel').firstChild.textContent = state.photo ? 'Change your photo' : 'Add your photo';
+    var hi = $('hypeImg');
+    if (state.mascot) { hi.src = state.mascot; hi.hidden = false; } else { hi.hidden = true; hi.removeAttribute('src'); }
+    $('hypeSvg').toggleAttribute('hidden', !!state.mascot); // SVG elements have no .hidden property
+    $('mascotRemove').hidden = !state.mascot;
     renderHype();
   }
 
@@ -587,6 +592,26 @@
     img.src = url;
   });
   $('photoRemove').addEventListener('click', function () { delete state.photo; $('acct').open = false; commit(false); });
+
+  /* Her own cheer-squad picture: kept whole (not cropped) and transparent where the file is. */
+  $('mascotFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = ''; $('acct').open = false;
+    if (!f || !/^image\//.test(f.type)) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var S = 200, k = Math.min(1, S / Math.max(img.naturalWidth, img.naturalHeight));
+      var w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      state.mascot = c.toDataURL('image/png');
+      if (state.mascot.length > 400000) state.mascot = c.toDataURL('image/jpeg', 0.85);
+      commit(false);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); saveEl.textContent = 'That picture couldn\'t be read – try a JPG or PNG'; };
+    img.src = url;
+  });
+  $('mascotRemove').addEventListener('click', function () { delete state.mascot; $('acct').open = false; commit(false); });
 
   /* ---------- backup: download and restore ---------- */
   $('exportBtn').addEventListener('click', function () {
