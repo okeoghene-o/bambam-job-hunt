@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bambam's Big Job Hunt</title>
+<meta name="description" content="Bambam's job-search tracker: applications, interview prep, wins and the 13-week plan.">
+<meta name="theme-color" content="#b8336a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Job Hunt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Shown while checking the session or loading data -->
+<section id="screen-loading" class="screen center">
+  <div class="loader" aria-live="polite"><span class="dot"></span>Loading Bambam's tracker…</div>
+</section>
+
+<!-- Shown when config.js has no Supabase details yet -->
+<section id="screen-setup" class="screen center" hidden>
+  <div class="card auth">
+    <div class="eyebrow"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>Bambam's Big Job Hunt</div>
+    <h1>Almost ready</h1>
+    <p>This app needs its database connected before anyone can sign in. Add the Supabase project URL and public key to <code>config.js</code>, following the steps in the README.</p>
+  </div>
+</section>
+
+<!-- Sign in / create account / reset password -->
+<section id="screen-auth" class="screen center" hidden>
+  <div class="card auth">
+    <div class="eyebrow"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>Bambam's Big Job Hunt</div>
+    <h1 id="authTitle">Welcome back</h1>
+    <p class="sub" id="authLede">Sign in to see your applications, prep and plan.</p>
+    <form id="authForm" class="stack" novalidate>
+      <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
+      <label id="authPassWrap">Password<input id="authPass" type="password" autocomplete="current-password" minlength="8" required></label>
+      <div class="msg" id="authMsg" role="status" aria-live="polite"></div>
+      <button type="submit" class="primary wide" id="authSubmit">Sign in</button>
+    </form>
+    <div class="authlinks">
+      <button type="button" class="link" id="authToggle">New here? Create an account</button>
+      <button type="button" class="link" id="authForgot">Forgot password?</button>
+    </div>
+  </div>
+</section>
+
+<!-- Set a new password after following a reset email -->
+<section id="screen-reset" class="screen center" hidden>
+  <div class="card auth">
+    <div class="eyebrow"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>Bambam's Big Job Hunt</div>
+    <h1>Choose a new password</h1>
+    <form id="resetForm" class="stack" novalidate>
+      <label>New password<input id="resetPass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="msg" id="resetMsg" role="status" aria-live="polite"></div>
+      <button type="submit" class="primary wide">Save password</button>
+    </form>
+  </div>
+</section>
+
+<!-- The tracker -->
+<div id="screen-app" class="screen" hidden>
+<div class="wrap">
+  <header class="topbar">
+    <span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>Bambam's Big Job Hunt</span>
+    <div class="topright">
+      <span class="save" id="saveState" aria-live="polite"></span>
+      <details class="acct" id="acct">
+        <summary>Account</summary>
+        <div class="menu">
+          <div class="sub" id="acctEmail"></div>
+          <button type="button" id="exportBtn">Download a backup</button>
+          <label class="filebtn">Restore from a backup<input type="file" id="importFile" accept="application/json,.json"></label>
+          <button type="button" id="signOutBtn">Sign out</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="banner" id="importBanner" hidden></div>
+  <div class="banner bad" id="loadBanner" hidden></div>
+
+  <section class="hero" aria-label="Welcome">
+    <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>
+    <svg class="leaf two" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>
+    <div class="hero-main">
+      <h1 id="greet">Hello, Bambam</h1>
+      <div class="hero-line" id="heroLine">CAD 100,000+ role in Canada, starting by February.</div>
+      <div class="chips" id="heroChips"></div>
+    </div>
+    <div class="hero-side">
+      <div class="count"><b id="daysLeft">0</b><span>days to<br>1 February</span></div>
+      <div class="ring" id="ringApps"></div>
+      <div class="ring" id="ringOut"></div>
+    </div>
+  </section>
+
+  <section class="stats" id="stats" aria-label="Key numbers"></section>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#apps" data-tab="apps">Applications</a>
+    <a href="#prep" data-tab="prep">Interview prep</a>
+    <a href="#wins" data-tab="wins" id="winsTab">Wins</a>
+    <a href="#plan" data-tab="plan">13-week plan</a>
+    <a href="#week" data-tab="week">Weekly split</a>
+  </nav>
+
+  <section id="tab-apps" class="panel">
+    <div class="bar">
+      <h2>Applications</h2>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="viewBoard" aria-pressed="true">Board</button>
+          <button type="button" id="viewTable" aria-pressed="false">Table</button>
+        </div>
+        <select id="filterStatus" class="inp" aria-label="Filter by status"><option value="">All statuses</option></select>
+        <button class="primary" id="addBtn" type="button">Add role</button>
+      </div>
+    </div>
+    <div class="pipe" id="pipe" aria-label="Pipeline"></div>
+    <div id="appsBoard" class="board"></div>
+    <div class="scroll rt" id="appsTable" hidden></div>
+  </section>
+
+  <section id="tab-prep" class="panel" hidden>
+    <h2>Upcoming interviews and screenings</h2>
+    <div class="iv" id="ivList"></div>
+    <div class="bar" style="margin-top:8px"><h2>Story bank</h2><span class="sub">Real examples in STAR form, grouped by the themes interviewers ask about.</span></div>
+    <form class="note storyform" id="storyForm">
+      <label>Theme<select id="s-theme"></select></label>
+      <label>Short title<input id="s-title" required placeholder="e.g. Resolving a disputed right-of-way file"></label>
+      <label class="full">Situation<textarea id="s-s" rows="2"></textarea></label>
+      <label class="full">Task<textarea id="s-t" rows="2"></textarea></label>
+      <label class="full">Action<textarea id="s-a" rows="3"></textarea></label>
+      <label class="full">Result<textarea id="s-r" rows="2"></textarea></label>
+      <div class="full actions"><span class="sub" id="storyMode">New story</span><div><button type="button" class="ghost" id="storyCancel" hidden>Cancel edit</button><button type="submit" class="primary">Save story</button></div></div>
+    </form>
+    <div class="themes" id="storyList"></div>
+  </section>
+
+  <section id="tab-wins" class="panel" hidden>
+    <div class="bar"><h2>Wins wall</h2><span class="sub">Replies, screenings passed, good conversations. Read this on slow weeks.</span></div>
+    <form class="addrow" id="winForm">
+      <input class="inp" id="winText" placeholder="e.g. Recruiter at a utility replied and wants a call" aria-label="New win" required>
+      <button type="submit" class="primary">Add win</button>
+    </form>
+    <div class="wins" id="winList"></div>
+  </section>
+
+  <section id="tab-plan" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h2>13 weeks to 7 February</h2>
+        <div class="scroll"><table id="planTable" style="min-width:760px"></table></div>
+      </div>
+      <aside class="note">
+        <h2>Checkpoints</h2>
+        <ul>
+          <li><b>Every Sunday:</b> enter outreach and interviews for the week and one line on what to change. Applications count automatically from "Date applied".</li>
+          <li><b>Mid-December:</b> private-sector hiring slows. Keep public-sector applications going; their competitions continue.</li>
+          <li><b>Thu 14 Jan, go/no-go:</b> if no interview is close to offer stage, widen the target list and add contract or interim roles.</li>
+          <li><b>Long-term only:</b> Governor in Council tribunal appointments and most federal competitions rarely finish by February. Apply, but don't count on them for the date.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-week" hidden>
+    <div class="grid2">
+      <div class="note" style="gap:16px">
+        <div class="bar">
+          <h2>Where the week's hours go</h2>
+          <div class="seg" role="group" aria-label="Employment status">
+            <button type="button" id="modeEmp" aria-pressed="false">Employed · 15 h</button>
+            <button type="button" id="modeFree" aria-pressed="true">Not employed · 28 h</button>
+          </div>
+        </div>
+        <div class="split" id="splitRows"></div>
+      </div>
+      <aside class="note">
+        <h2>Weekly targets</h2>
+        <ul>
+          <li>5–8 tailored applications. No mass applying.</li>
+          <li>10–15 outreach messages: recruiters, hiring managers, former colleagues, alumni.</li>
+          <li>Every follow-up flagged in Applications cleared by Friday.</li>
+          <li>At least one mock interview once screenings start.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</div>
+</div>
+
+<dialog id="dlg">
+  <form id="appForm" method="dialog">
+    <h2 id="dlgTitle">Add role</h2>
+    <div class="fields">
+      <label class="full">Role title<input id="f-role" required></label>
+      <label>Employer<input id="f-employer" required></label>
+      <label>Location<input id="f-location" placeholder="e.g. Edmonton, hybrid"></label>
+      <label>Track<select id="f-track">
+        <option>Business / Systems Analyst</option><option>Land &amp; regulatory</option>
+        <option>Adjudication &amp; tribunal</option><option>Policy / program / project</option></select></label>
+      <label>Status<select id="f-status"></select></label>
+      <label class="full">Posting link<input id="f-link" type="url" placeholder="https://"></label>
+      <label>Posted salary<input id="f-salary" placeholder="e.g. $98,000–$128,000"></label>
+      <label>Range supports 100k+?<select id="f-s100"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+      <label>Closing date<input id="f-closing" type="date"></label>
+      <label>Date applied<input id="f-applied" type="date"></label>
+      <label>Next step<input id="f-next" placeholder="e.g. Written assessment"></label>
+      <label>Next step date<input id="f-nextDate" type="date"></label>
+      <label>Contact<input id="f-contact" placeholder="Name, role"></label>
+      <label>Followed up on<input id="f-followed" type="date"></label>
+      <label class="full">Notes<textarea id="f-notes" rows="2"></textarea></label>
+    </div>
+    <div class="actions">
+      <div><button type="button" class="danger" id="delBtn" hidden>Delete</button><span class="confirm" id="delConfirm" hidden>Click again to delete</span></div>
+      <div><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary">Save role</button></div>
+    </div>
+  </form>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="leaf" viewBox="0 0 100 100"><polygon points="50,4 58,22 68,16 66,36 82,28 78,40 94,42 80,54 86,62 62,62 54,70 54,96 46,96 46,70 38,62 14,62 20,54 6,42 22,40 18,28 34,36 32,16 42,22"/></symbol>
+</svg>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
