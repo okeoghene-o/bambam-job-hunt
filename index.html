@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=202612202341">
 <script>try{var p=localStorage.getItem('bbh-palette');if(p&&p!=='bubblegum')document.documentElement.dataset.palette=p}catch(e){}</script>
 </head>
 <body>
@@ -176,6 +176,12 @@
       <label class="full">Task<textarea id="s-t" rows="2"></textarea></label>
       <label class="full">Action<textarea id="s-a" rows="3"></textarea></label>
       <label class="full">Result<textarea id="s-r" rows="2"></textarea></label>
+      <div class="full aibox">
+        <div class="bar"><b>Polish it with Claude</b><button type="button" class="small" id="storyAI">Copy for Claude</button></div>
+        <span class="sub">Copies your story with instructions and opens Claude. When Claude replies, copy its answer, paste it here and tap Fill the form.</span>
+        <textarea class="inp" id="storyPaste" rows="3" placeholder="Paste Claude's polished version here"></textarea>
+        <div><button type="button" class="small" id="storyFill">Fill the form</button> <span class="sub" id="storyFillMsg" role="status"></span></div>
+      </div>
       <div class="full actions"><span class="sub" id="storyMode">New story</span><div><button type="button" class="ghost" id="storyCancel" hidden>Cancel edit</button><button type="submit" class="primary">Save story</button></div></div>
     </form>
     <div class="themes" id="storyList"></div>
@@ -256,10 +262,23 @@
       <label>Followed up on<input id="f-followed" type="date"></label>
       <label class="full">Notes<textarea id="f-notes" rows="2"></textarea></label>
     </div>
+    <div class="aibox" id="coverBox" hidden>
+      <div class="bar"><b>Cover letter with Claude</b><button type="button" class="small" id="coverAI">Copy for Claude</button></div>
+      <span class="sub">Copies this role's details with instructions and opens Claude. Paste the job ad and your CV into Claude when it asks.</span>
+    </div>
     <div class="actions">
       <div><button type="button" class="danger" id="delBtn" hidden>Delete</button><span class="confirm" id="delConfirm" hidden>Click again to delete</span></div>
       <div><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary">Save role</button></div>
     </div>
+  </form>
+</dialog>
+
+<dialog id="copyDlg">
+  <form method="dialog" class="stack" style="padding:20px">
+    <h2>Copy this into Claude</h2>
+    <p class="sub" style="margin:0">Your browser didn't allow automatic copying. Select all the text below, copy it, then paste it into Claude.</p>
+    <textarea class="inp" id="copyText" rows="10" readonly></textarea>
+    <div class="actions"><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a><button type="submit" class="primary">Done</button></div>
   </form>
 </dialog>
 
@@ -296,7 +315,7 @@
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=202612202341"></script>
+<script src="app.js?v=202612202341"></script>
 </body>
 </html>

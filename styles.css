@@ -309,3 +309,10 @@ button:not(.ghost):not(.link):hover{transform:translateY(-1px)}
 .swatch{width:30px;height:30px;border-radius:50%;padding:0;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .menu .label{font-size:12px;font-weight:700;color:var(--muted);padding:6px 6px 0}
+
+/* ---------- copy-to-Claude ---------- */
+.aibox{background:var(--lilac-soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.aibox b{font-family:var(--f-display);font-weight:800;color:var(--lilac)}
+.aibox textarea{width:100%}
+#copyDlg textarea{width:100%;font-size:13px}
+.ivc .row{display:flex;gap:8px;flex-wrap:wrap}

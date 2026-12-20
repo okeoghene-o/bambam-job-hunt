@@ -63,7 +63,9 @@
   /* ---------- saving ---------- */
   var saveEl = $('saveState');
   var saveTimer = null, saving = false, again = false, retryTimer = null;
+  var localEdits = 0;
   function save() {
+    localEdits++;
     if (!user || loadFailed) return;
     clearTimeout(saveTimer);
     saveEl.textContent = 'Saving…';
@@ -95,8 +97,11 @@
     if (document.visibilityState !== 'visible' || !user || saving || saveTimer || loadFailed) return;
     loadLeads();
     if ($('dlg').open) return;
+    var before = localEdits;
     var r = await sb.from('tracker').select('data').eq('user_id', user.id).maybeSingle();
     if (r.error || !r.data) return;
+    // Something changed here while we were asking (e.g. a photo picked from the file chooser): keep it.
+    if (localEdits !== before || saving || saveTimer || $('dlg').open) return;
     var fresh = normalize(r.data.data);
     if (JSON.stringify(fresh) !== JSON.stringify(state)) { state = fresh; renderAll(); saveEl.textContent = 'Updated from another device'; }
   });
@@ -434,6 +439,69 @@
     }
   });
 
+  /* ---------- copy to Claude ---------- */
+  var CANDIDATE = 'About me: my recent experience is as a Land Analyst with the Government of Alberta, plus earlier work as a Business Analyst and as an Adjudicator. I\'m a permanent resident of Canada looking for a role paying CAD 100,000+ starting around February 2027.';
+  function copyToClaude(text, btn) {
+    var opened = window.open('https://claude.ai/new', '_blank', 'noopener');
+    function fallback() { $('copyText').value = text; $('copyDlg').showModal(); $('copyText').select(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (btn) { var t = btn.textContent; btn.textContent = 'Copied! Paste into Claude'; setTimeout(function () { btn.textContent = t; }, 2500); }
+        saveEl.textContent = opened ? 'Copied – paste it into the Claude tab' : 'Copied – open Claude and paste it';
+      }, fallback);
+    } else fallback();
+  }
+  function storyText(st) {
+    return (st.title ? 'Title: ' + st.title + '\n' : '') + 'Theme: ' + (st.theme || '') + '\nSituation: ' + (st.s || '') + '\nTask: ' + (st.t || '') + '\nAction: ' + (st.a || '') + '\nResult: ' + (st.r || '');
+  }
+  function storyPrompt(st) {
+    return 'Please polish this interview story for me. I\'m applying for senior roles in Canada (business analysis, land and regulatory, adjudication and tribunals, policy). ' + CANDIDATE + '\n\n' +
+      'Rules:\n- Keep every fact true. Don\'t add experience, numbers, names or results I haven\'t given. If something important is missing (like a measurable result), ask me a question instead of inventing it.\n' +
+      '- Make it clear, specific and confident, in first person, about 200–250 words in total, suitable for a Canadian public-sector or behavioural interview.\n' +
+      '- Put the weight on the Action and Result, and say what I personally did.\n\n' +
+      'Reply ONLY in exactly this format so I can paste it back into my tracker:\nTitle: ...\nSituation: ...\nTask: ...\nAction: ...\nResult: ...\n\nMy story:\n' + storyText(st);
+  }
+  function roleText(a) {
+    return 'Role: ' + (a.role || '') + '\nEmployer: ' + (a.employer || '') + (a.location ? '\nLocation: ' + a.location : '') + (a.salary ? '\nPosted salary: ' + a.salary : '') + (a.link ? '\nPosting: ' + safeUrl(a.link) : '') + (a.next ? '\nNext step: ' + a.next + (a.nextDate ? ' on ' + a.nextDate : '') : '') + (a.notes ? '\nMy notes: ' + a.notes : '');
+  }
+  function prepPrompt(a) {
+    var stories = state.stories.length ? state.stories.map(function (st, i) { return '[' + (i + 1) + '] ' + storyText(st); }).join('\n\n') : '(none saved yet)';
+    return 'Help me prepare for this interview. ' + CANDIDATE + '\n\n' + roleText(a) + (a.prep ? '\nMy prep notes so far: ' + a.prep : '') + '\n\n' +
+      'Please:\n1. If you can open the posting link, read it; if not, ask me to paste the job ad.\n2. List the 8 questions I\'m most likely to be asked, based on the role\'s essential criteria.\n3. For each, say which of my stories below fits best (by number), or tell me a story is missing.\n4. Suggest 3 smart questions for me to ask them.\n5. Then offer to run a mock interview, one question at a time, with honest feedback.\n\n' +
+      'Use only my real experience and the stories below. Don\'t invent facts about me.\n\nMy stories:\n' + stories;
+  }
+  function coverPrompt(a) {
+    return 'Help me write a tailored cover letter for this role. ' + CANDIDATE + '\n\n' + roleText(a) + '\n\n' +
+      'Before you write anything, ask me to paste (1) the full job ad if you can\'t open the link, and (2) my CV. Then:\n' +
+      '- Write a one-page cover letter (about 350 words) in Canadian English that matches my real experience to the essential criteria.\n' +
+      '- Use only facts from my CV and what I tell you. Never invent experience, numbers or qualifications; if something the role needs is missing, tell me rather than covering it up.\n' +
+      '- Professional, warm and confident tone. No clichés.\n- After the letter, list each essential criterion with the evidence from my CV that meets it, and flag any gaps.';
+  }
+  $('storyAI').addEventListener('click', function () {
+    var st = { theme: $('s-theme').value, title: $('s-title').value.trim(), s: $('s-s').value.trim(), t: $('s-t').value.trim(), a: $('s-a').value.trim(), r: $('s-r').value.trim() };
+    if (!st.s && !st.a && !st.r) { $('storyFillMsg').textContent = 'Write a rough version of your story first, then copy it for Claude.'; return; }
+    copyToClaude(storyPrompt(st), this);
+  });
+  $('storyFill').addEventListener('click', function () {
+    var txt = $('storyPaste').value, msg = $('storyFillMsg');
+    function grab(label) {
+      var m = txt.match(new RegExp('(?:^|\\n)\\s*\\**' + label + '\\**\\s*:\\s*\\**\\s*([\\s\\S]*?)(?=\\n\\s*\\**(?:Title|Situation|Task|Action|Result)\\**\\s*:|$)', 'i'));
+      return m ? m[1].trim() : null;
+    }
+    var parts = { title: grab('Title'), s: grab('Situation'), t: grab('Task'), a: grab('Action'), r: grab('Result') };
+    if (parts.r) parts.r = parts.r.split(/\n\s*\n/)[0].trim(); // drop Claude's sign-off after the story
+    if (parts.title) parts.title = parts.title.split('\n')[0].trim();
+    if (!parts.s && !parts.a && !parts.r) { msg.textContent = 'Couldn\'t find Situation, Task, Action and Result in that text. Paste Claude\'s whole reply.'; return; }
+    if (parts.title) $('s-title').value = parts.title;
+    if (parts.s) $('s-s').value = parts.s; if (parts.t) $('s-t').value = parts.t; if (parts.a) $('s-a').value = parts.a; if (parts.r) $('s-r').value = parts.r;
+    $('storyPaste').value = ''; msg.textContent = 'Done. Check it reads like you, then tap Save story.';
+  });
+  $('coverAI').addEventListener('click', function () {
+    var a = {}; APP_FIELDS.forEach(function (k) { a[k] = $('f-' + k).value.trim(); });
+    if (!a.role) { $('f-role').focus(); return; }
+    copyToClaude(coverPrompt(a), this);
+  });
+
   /* ---------- prep ---------- */
   function renderPrep() {
     var iv = state.apps.filter(function (a) { return a.status === 'Interview' || a.status === 'Screening / assessment'; }).sort(function (a, b) { return String(a.nextDate || '9').localeCompare(String(b.nextDate || '9')); });
@@ -441,12 +509,13 @@
       var d = parse(a.nextDate) ? diff(TODAY, parse(a.nextDate)) : null;
       var when = a.nextDate ? '<span class="pill ' + (d !== null && d <= 3 && d >= 0 ? 'warn' : 'lilac') + '">' + esc(a.next || 'Next step') + ' · ' + fmt(a.nextDate) + (d !== null && d >= 0 ? ' (' + (d === 0 ? 'today' : d + ' d') + ')' : '') + '</span>' : '<span class="pill flat">No date set</span>';
       return '<div class="ivc"><div><h3>' + esc(a.role) + '</h3><span class="sub">' + esc(a.employer) + '</span></div><div>' + when + '</div>' +
+        '<div class="row"><button class="small" type="button" data-iai="' + esc(a.id) + '">Prep with Claude</button></div>' +
         '<label>Prep notes<textarea class="inp" id="prep-' + esc(a.id) + '" data-prep="' + esc(a.id) + '" placeholder="Stories to use, questions to ask, criteria to cover">' + esc(a.prep || '') + '</textarea></label></div>';
     }).join('') : '<div class="note"><b>No interviews yet.</b><span class="sub">Roles moved to Screening or Interview appear here with their dates and a space for prep notes.</span></div>';
     var groups = THEMES.map(function (t) { return [t, state.stories.filter(function (s) { return s.theme === t; })]; });
     $('storyList').innerHTML = state.stories.length ? groups.filter(function (g) { return g[1].length; }).map(function (g) {
       return '<details class="theme" open><summary>' + esc(g[0]) + '<span class="pill lilac">' + g[1].length + '</span></summary>' + g[1].map(function (s) {
-        return '<div class="story"><div class="bar"><h3>' + esc(s.title) + '</h3><div class="tools"><button class="small ghost" type="button" data-sedit="' + esc(s.id) + '">Edit</button><button class="small ghost" type="button" data-sdel="' + esc(s.id) + '">Delete</button></div></div>' +
+        return '<div class="story"><div class="bar"><h3>' + esc(s.title) + '</h3><div class="tools"><button class="small ghost" type="button" data-sai="' + esc(s.id) + '">Polish with Claude</button><button class="small ghost" type="button" data-sedit="' + esc(s.id) + '">Edit</button><button class="small ghost" type="button" data-sdel="' + esc(s.id) + '">Delete</button></div></div>' +
           '<dl><dt>S</dt><dd>' + esc(s.s) + '</dd><dt>T</dt><dd>' + esc(s.t) + '</dd><dt>A</dt><dd>' + esc(s.a) + '</dd><dt>R</dt><dd>' + esc(s.r) + '</dd></dl></div>';
       }).join('') + '</details>';
     }).join('') : '<div class="note"><b>No stories yet.</b><span class="sub">Aim for at least one real example per theme: land files, consultation, requirements, process improvement, hard decisions, written reasons and procedural fairness.</span></div>';
@@ -486,6 +555,7 @@
     APP_FIELDS.forEach(function (k) { $('f-' + k).value = a ? (a[k] || '') : ''; });
     if (!a) { $('f-status').value = 'Applied'; $('f-s100').value = 'Unknown'; $('f-track').selectedIndex = 0; $('f-applied').value = iso(TODAY); }
     $('delBtn').hidden = !a; $('delConfirm').hidden = true; delArmed = false;
+    $('coverBox').hidden = false;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
   var sdelArmed = null;
@@ -496,6 +566,15 @@
     else if (d.edit) { var ea = findApp(d.edit); if (ea) openForm(ea); }
     else if (d.fu) { var a = findApp(d.fu); if (a) { a.followed = iso(TODAY); commit(false); } }
     else if (d.wdel) { state.wins = state.wins.filter(function (w) { return w.id !== d.wdel; }); commit(false); }
+    else if (d.sai) {
+      var sa = state.stories.find(function (x) { return x.id === d.sai; }); if (!sa) return;
+      editingStory = sa.id;
+      $('s-theme').value = sa.theme; $('s-title').value = sa.title || ''; $('s-s').value = sa.s || ''; $('s-t').value = sa.t || ''; $('s-a').value = sa.a || ''; $('s-r').value = sa.r || '';
+      $('storyMode').textContent = 'Editing: ' + sa.title; $('storyCancel').hidden = false;
+      copyToClaude(storyPrompt(sa), t);
+      $('storyPaste').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    else if (d.iai) { var ia = findApp(d.iai); if (ia) copyToClaude(prepPrompt(ia), t); }
     else if (d.sedit) {
       var s = state.stories.find(function (x) { return x.id === d.sedit; }); if (!s) return; editingStory = s.id;
       $('s-theme').value = s.theme; $('s-title').value = s.title || ''; $('s-s').value = s.s || ''; $('s-t').value = s.t || ''; $('s-a').value = s.a || ''; $('s-r').value = s.r || '';
@@ -603,6 +682,7 @@
       URL.revokeObjectURL(url);
       state.photo = c.toDataURL('image/jpeg', 0.85);
       commit(false);
+      saveEl.textContent = 'Photo added – saving…';
     };
     img.onerror = function () { URL.revokeObjectURL(url); saveEl.textContent = 'That photo couldn\'t be read – try a JPG or PNG'; };
     img.src = url;
@@ -623,8 +703,10 @@
       state.mascot = c.toDataURL('image/png');
       if (state.mascot.length > 400000) state.mascot = c.toDataURL('image/jpeg', 0.85);
       commit(false);
+      saveEl.textContent = 'Cheer squad picture added – saving…';
+      $('hype').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
-    img.onerror = function () { URL.revokeObjectURL(url); saveEl.textContent = 'That picture couldn\'t be read – try a JPG or PNG'; };
+    img.onerror = function () { URL.revokeObjectURL(url); saveEl.textContent = 'That picture couldn\'t be opened. Try a JPG or PNG (or a screenshot of it).'; };
     img.src = url;
   });
   $('mascotRemove').addEventListener('click', function () { delete state.mascot; $('acct').open = false; commit(false); });
