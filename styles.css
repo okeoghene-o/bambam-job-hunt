@@ -376,3 +376,10 @@ body{background:var(--bg)}
 .col h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .card{box-shadow:0 1px 2px rgba(42,27,42,.06)}
 @media (max-width:560px){.hero h1{font-size:25px}.hero-line{font-size:15px}.hero .leaf{width:150px;height:150px;top:-30px;right:-30px}}
+
+/* ---------- lead fit score ---------- */
+.fit{display:inline-flex;align-items:baseline;gap:1px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--tint);color:var(--muted)}
+.fit b{font-size:15px;font-weight:800;color:var(--ink)}
+.fit.fit5,.fit.fit4{background:var(--accent);color:var(--accent-ink)}
+.fit.fit5 b,.fit.fit4 b{color:var(--accent-ink)}
+.why{color:var(--ink);font-weight:600;margin-bottom:2px}

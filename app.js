@@ -384,10 +384,22 @@
       leadsStatus = 'ok';
       leads = (r.data || []).map(function (row) {
         var d = row.data || {};
-        return { id: row.id, link: row.link, found: row.found, closing: row.closing || '', role: d.role || '', employer: d.employer || '', location: d.location || '', track: TRACKS.indexOf(d.track) > -1 ? d.track : TRACKS[0], salary: d.salary || '', s100: ['Yes', 'No', 'Unknown'].indexOf(d.s100) > -1 ? d.s100 : 'Unknown', source: d.source || '', note: d.note || '' };
+        return { id: row.id, link: row.link, found: row.found, closing: row.closing || '', role: d.role || '', employer: d.employer || '', location: d.location || '', track: TRACKS.indexOf(d.track) > -1 ? d.track : TRACKS[0], salary: d.salary || '', s100: ['Yes', 'No', 'Unknown'].indexOf(d.s100) > -1 ? d.s100 : 'Unknown', source: d.source || '', note: d.note || '', fit: Math.max(0, Math.min(5, parseInt(d.fit, 10) || 0)), why: d.why || '' };
       });
+      // Hide near-duplicates: same role and employer as another lead (keep the first) or as a role already in Applications.
+      var seen = {};
+      state.apps.forEach(function (a) { seen[dupKey(a)] = 1; });
+      leads = leads.filter(function (l) { var k = dupKey(l); if (seen[k]) return false; seen[k] = 1; return true; });
     }
     renderLeads(); renderHero();
+  }
+  function dupKey(x) {
+    var norm = function (t) { return String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); };
+    return norm(x.role) + '|' + norm(x.employer).split(' ').slice(0, 4).join(' ');
+  }
+  function fitPill(n) {
+    if (!n) return '';
+    return '<span class="fit fit' + n + '" title="Fit ' + n + ' out of 5"><b>' + n + '</b>/5 fit</span>';
   }
   function renderLeads() {
     var box = $('leadsTable');
@@ -401,19 +413,19 @@
     if (!leads.length) {
       box.innerHTML = '<div class="empty"><h3>No new leads right now</h3><p>The daily search adds matching live postings every morning. Each one shows the posted salary and closing date, and a role only counts as 100k+ when the posted range supports it.</p></div>'; return;
     }
-    var L = leads.slice().sort(function (a, b) { return String(b.found).localeCompare(String(a.found)) || String(a.closing || '9').localeCompare(String(b.closing || '9')); });
-    box.innerHTML = '<table><thead><tr><th>Found</th><th>Role</th><th>Track</th><th>Salary</th><th>Closes</th><th>Eligibility &amp; fit</th><th></th></tr></thead><tbody>' + L.map(function (l) {
+    var L = leads.slice().sort(function (a, b) { return (b.fit - a.fit) || String(b.found).localeCompare(String(a.found)) || String(a.closing || '9').localeCompare(String(b.closing || '9')); });
+    box.innerHTML = '<table><thead><tr><th>Fit</th><th>Role</th><th>Track</th><th>Salary</th><th>Closes</th><th>Why it fits</th><th></th></tr></thead><tbody>' + L.map(function (l) {
       var cl = '';
       if (parse(l.closing)) { var left = diff(TODAY, parse(l.closing)); cl = left < 0 ? '<span class="pill bad">Closed</span>' : left <= 3 ? '<span class="pill bad">' + left + ' d left</span>' : ''; }
       var isNew = l.found === iso(TODAY) ? ' <span class="pill">New today</span>' : '';
       var u = safeUrl(l.link);
       return '<tr>' +
-        '<td data-l="Found">' + fmt(l.found) + isNew + '</td>' +
+        '<td data-l="Fit">' + (fitPill(l.fit) || '<span class="sub">—</span>') + '<div class="sub">Found ' + fmt(l.found) + '</div>' + isNew + '</td>' +
         '<td class="wide"><b>' + esc(l.role) + '</b><div class="sub">' + esc(l.employer) + (l.location ? ' · ' + esc(l.location) : '') + '</div>' + (u ? '<div class="sub"><a href="' + esc(u) + '" target="_blank" rel="noopener">Posting ↗</a>' + (l.source ? ' · ' + esc(l.source) : '') + '</div>' : '') + '</td>' +
         '<td class="sub" data-l="Track">' + esc(l.track) + '</td>' +
         '<td data-l="Salary"><div style="font-size:13px">' + (esc(l.salary) || '<span class="sub">Not posted</span>') + '</div>' + s100pill(l.s100) + '</td>' +
         '<td data-l="Closes">' + (fmt(l.closing) || '<span class="sub">—</span>') + (cl ? '<div>' + cl + '</div>' : '') + '</td>' +
-        '<td class="sub wide" data-l="Eligibility &amp; fit">' + (esc(l.note) || '—') + '</td>' +
+        '<td class="sub wide" data-l="Why it fits">' + (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + (esc(l.note) || (l.why ? '' : '—')) + '</td>' +
         '<td class="wide"><div class="flags"><button class="small primary" type="button" data-lead-add="' + esc(l.id) + '">Add to applications</button><button class="small" type="button" data-lead-dis="' + esc(l.id) + '">Dismiss</button></div></td></tr>';
     }).join('') + '</tbody></table>';
   }
