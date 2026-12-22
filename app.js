@@ -178,7 +178,7 @@
   /* ---------- hero ---------- */
   function ring(el, val, target, label, color) {
     var C = 2 * Math.PI * 30, p = Math.min(1, target ? val / target : 0);
-    el.innerHTML = '<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="30"/><circle class="fg" cx="38" cy="38" r="30" stroke="var(' + color + ')" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(1) + '"/><text x="38" y="44" text-anchor="middle">' + val + '/' + target + '</text></svg><span>' + label + '</span>';
+    el.innerHTML = '<svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="30"/><circle class="fg" cx="38" cy="38" r="30" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(1) + '"/><text x="38" y="44" text-anchor="middle">' + val + '/' + target + '</text></svg><span>' + label + '</span>';
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', label + ' this week: ' + val + ' of ' + target);
   }

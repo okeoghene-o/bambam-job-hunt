@@ -316,3 +316,35 @@ button:not(.ghost):not(.link):hover{transform:translateY(-1px)}
 .aibox textarea{width:100%}
 #copyDlg textarea{width:100%;font-size:13px}
 .ivc .row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- calmer colour: one accent on soft neutrals; extra colour only where it carries meaning ---------- */
+:root{--tint:color-mix(in srgb,var(--accent) 7%,var(--surface));--tint2:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+body{background:var(--bg)}
+.hero{background:var(--tint2)}
+.hero .leaf{opacity:.05}
+.hero .leaf.two{fill:var(--accent);opacity:.04}
+.hero .spark,.hero .spark.s3{fill:var(--accent);opacity:.18}
+.welcome{background:var(--bg)}
+.card.auth{background-image:none}
+.eyebrow,.brand{color:var(--muted)}
+.chip.gold{background:var(--surface);color:var(--ink)}
+.stat,.stat:nth-child(n){background:var(--surface);border:1px solid var(--line)}
+.stat:nth-child(n) b{color:var(--ink)}
+.stat.alert{background:var(--warn-soft);border-color:transparent}
+.stat.alert b{color:var(--warn)}
+.pipe .b,.track{background:var(--tint)}
+.pipe .b i,.track i{background:var(--accent)}
+.col{background:var(--tint)}
+.seg button[aria-pressed="true"]{background:var(--tint2);color:var(--accent)}
+.phase td,.phase td .sub{background:var(--tint);color:var(--ink)}
+.phase td .sub{color:var(--muted)}
+.aibox{background:var(--tint)}
+.aibox b{color:var(--ink)}
+.pill{background:var(--tint2);color:var(--accent)}
+.pill.lilac{background:var(--tint2);color:var(--accent)}
+.win::before{background:var(--accent)}
+.story dt{color:var(--accent)}
+.hype-buddy{color:var(--accent)}
+.scene .block .small{fill:var(--muted)}
+.ring .fg{stroke:var(--accent)}
+.ring:last-child .fg{stroke:color-mix(in srgb,var(--accent) 45%,var(--surface))}
