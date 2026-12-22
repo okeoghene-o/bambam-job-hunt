@@ -761,7 +761,7 @@
       state.mascot = c.toDataURL('image/png');
       if (state.mascot.length > 400000) state.mascot = c.toDataURL('image/jpeg', 0.85);
       commit(false);
-      saveEl.textContent = 'Cheer squad picture added – saving…';
+      saveEl.textContent = 'Picture added – saving…';
       $('hype').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     img.onerror = function () { URL.revokeObjectURL(url); saveEl.textContent = 'That picture couldn\'t be opened. Try a JPG or PNG (or a screenshot of it).'; };

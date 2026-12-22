@@ -408,3 +408,6 @@ button.small.primary{box-shadow:none}
 button.small.primary:active{transform:none}
 #leadsTable .empty{background:var(--surface);border:1px solid var(--line);border-radius:18px}
 @media (max-width:560px){.lead{padding:14px}.lead-actions .ghost{margin-left:0}}
+
+/* ---------- Bea ---------- */
+.hype .hype-buddy{width:42px;height:42px}

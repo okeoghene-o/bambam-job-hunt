@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=202612222046">
+<link rel="stylesheet" href="styles.css?v=202612222052">
 <script>try{var m=localStorage.getItem('bbh-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
 </head>
 <body>
@@ -36,12 +36,10 @@
 <!-- Sign in / create account / reset password -->
 <section id="screen-auth" class="screen center welcome" hidden>
   <div class="card auth">
-    <svg class="scene" viewBox="0 0 360 150" role="img" aria-label="Three little pink and lilac buddies pushing a big block marked CAD 100K plus, Canada">
+    <svg class="scene" viewBox="0 0 360 150" role="img" aria-label="Bea the beaver cheering next to a block marked $100K plus, Canada">
       <line x1="10" y1="140" x2="350" y2="140" class="ground"/>
-      <g class="block"><rect x="196" y="40" width="140" height="100" rx="18"/><text x="266" y="86" text-anchor="middle" class="big">$100K+</text><text x="266" y="110" text-anchor="middle" class="small">CANADA</text></g>
-      <g class="bob b1"><use href="#buddy-push" x="20" y="58" width="68" height="82" style="color:color-mix(in srgb,var(--accent) 55%,var(--surface))"/></g>
-      <g class="bob b2"><use href="#buddy-push" x="70" y="52" width="74" height="88" style="color:color-mix(in srgb,var(--accent) 78%,var(--surface))"/></g>
-      <g class="bob b3"><use href="#buddy-push" x="124" y="48" width="78" height="92" style="color:var(--accent)"/></g>
+      <g class="block"><rect x="176" y="40" width="160" height="100" rx="18"/><text x="256" y="86" text-anchor="middle" class="big">$100K+</text><text x="256" y="110" text-anchor="middle" class="small">CANADA</text></g>
+      <g class="bob b2"><use href="#bea" x="40" y="36" width="104" height="104"/></g>
     </svg>
     <div class="eyebrow"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>Bambam's Big Job Hunt</div>
     <h1 id="authTitle">Welcome back</h1>
@@ -90,8 +88,8 @@
           </div>
           <label class="filebtn" id="photoAddLabel">Add your photo<input type="file" id="photoFile" accept="image/*"></label>
           <button type="button" id="photoRemove" hidden>Remove photo</button>
-          <label class="filebtn" id="mascotAddLabel">Choose a cheer squad picture<input type="file" id="mascotFile" accept="image/*"></label>
-          <button type="button" id="mascotRemove" hidden>Use the original buddy</button>
+          <label class="filebtn" id="mascotAddLabel">Choose a picture instead of Bea<input type="file" id="mascotFile" accept="image/*"></label>
+          <button type="button" id="mascotRemove" hidden>Bring Bea back</button>
           <button type="button" id="exportBtn">Download a backup</button>
           <label class="filebtn">Restore from a backup<input type="file" id="importFile" accept="application/json,.json"></label>
           <button type="button" id="signOutBtn">Sign out</button>
@@ -113,7 +111,7 @@
   </section>
 
   <button type="button" class="hype" id="hype" aria-live="polite" title="Tap for another push">
-    <svg class="hype-buddy" id="hypeSvg" viewBox="0 0 120 140" aria-hidden="true"><use href="#buddy-cheer"/></svg>
+    <svg class="hype-buddy" id="hypeSvg" viewBox="0 0 100 100" aria-hidden="true"><use href="#bea"/></svg>
     <img class="hype-buddy hype-img" id="hypeImg" alt="" hidden>
     <span class="bubble"><span id="hypeText">This one's for you, Bambam.</span></span>
     <span class="hype-next" aria-hidden="true">Tap for more</span>
@@ -274,39 +272,19 @@
 </dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="buddy-cheer" viewBox="0 0 120 140">
-    <path d="M60 30 V14" stroke="#4b8a3c" stroke-width="4" stroke-linecap="round"/>
-    <polygon transform="translate(46 -2) scale(.28)" fill="#d23b5e" points="50,4 58,22 68,16 66,36 82,28 78,40 94,42 80,54 86,62 62,62 54,70 54,96 46,96 46,70 38,62 14,62 20,54 6,42 22,40 18,28 34,36 32,16 42,22"/>
-    <path d="M22 66 L6 34" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
-    <path d="M98 66 L114 34" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
-    <path d="M60 30 C95 30 108 60 108 90 C108 120 88 134 60 134 C32 134 12 120 12 90 C12 60 25 30 60 30Z" fill="currentColor"/>
-    <ellipse cx="60" cy="104" rx="30" ry="22" fill="#fff" opacity=".28"/>
-    <circle cx="44" cy="74" r="12" fill="#fff"/><circle cx="76" cy="74" r="12" fill="#fff"/>
-    <circle cx="46" cy="76" r="5.5" fill="#2a1b2a"/><circle cx="74" cy="76" r="5.5" fill="#2a1b2a"/>
-    <circle cx="48" cy="73" r="1.8" fill="#fff"/><circle cx="76" cy="73" r="1.8" fill="#fff"/>
-    <ellipse cx="32" cy="92" rx="7" ry="4" fill="#ff8fb3" opacity=".6"/><ellipse cx="88" cy="92" rx="7" ry="4" fill="#ff8fb3" opacity=".6"/>
-    <path d="M46 94 Q60 108 74 94" fill="#2a1b2a"/>
-  </symbol>
-  <symbol id="buddy-push" viewBox="0 0 120 140">
-    <g transform="rotate(10 60 90)">
-      <path d="M60 30 V14" stroke="#4b8a3c" stroke-width="4" stroke-linecap="round"/>
-      <polygon transform="translate(46 -2) scale(.28)" fill="#d23b5e" points="50,4 58,22 68,16 66,36 82,28 78,40 94,42 80,54 86,62 62,62 54,70 54,96 46,96 46,70 38,62 14,62 20,54 6,42 22,40 18,28 34,36 32,16 42,22"/>
-      <path d="M60 30 C95 30 108 60 108 90 C108 120 88 134 60 134 C32 134 12 120 12 90 C12 60 25 30 60 30Z" fill="currentColor"/>
-      <ellipse cx="60" cy="104" rx="30" ry="22" fill="#fff" opacity=".28"/>
-      <circle cx="54" cy="72" r="11" fill="#fff"/><circle cx="84" cy="72" r="11" fill="#fff"/>
-      <circle cx="58" cy="73" r="5" fill="#2a1b2a"/><circle cx="88" cy="73" r="5" fill="#2a1b2a"/>
-      <ellipse cx="44" cy="90" rx="6" ry="3.5" fill="#ff8fb3" opacity=".6"/><ellipse cx="96" cy="88" rx="6" ry="3.5" fill="#ff8fb3" opacity=".6"/>
-      <path d="M62 92 Q72 100 82 92" stroke="#2a1b2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M96 84 L122 80" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
-      <path d="M92 104 L120 100" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
-    </g>
+  <symbol id="bea" viewBox="0 0 100 100">
+    <circle cx="22" cy="26" r="11" fill="#8a5a3c"/><circle cx="78" cy="26" r="11" fill="#8a5a3c"/><circle cx="22" cy="26" r="5" fill="#e8b49a"/><circle cx="78" cy="26" r="5" fill="#e8b49a"/>
+    <ellipse cx="50" cy="56" rx="38" ry="36" fill="#a86f4c"/><ellipse cx="50" cy="68" rx="22" ry="17" fill="#e8c4a8"/>
+    <circle cx="37" cy="48" r="6" fill="#2a1b2a"/><circle cx="63" cy="48" r="6" fill="#2a1b2a"/><circle cx="39" cy="46" r="2" fill="#fff"/><circle cx="65" cy="46" r="2" fill="#fff"/>
+    <ellipse cx="50" cy="60" rx="7" ry="5" fill="#3b2420"/><rect x="44" y="66" width="12" height="11" rx="2" fill="#fff" stroke="#e0d0c4"/><line x1="50" y1="66" x2="50" y2="77" stroke="#e0d0c4" stroke-width="1.5"/>
+    <ellipse cx="27" cy="62" rx="5" ry="3" fill="#ff9fc0" opacity=".7"/><ellipse cx="73" cy="62" rx="5" ry="3" fill="#ff9fc0" opacity=".7"/>
   </symbol>
   <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z"/></symbol>
   <symbol id="leaf" viewBox="0 0 100 100"><polygon points="50,4 58,22 68,16 66,36 82,28 78,40 94,42 80,54 86,62 62,62 54,70 54,96 46,96 46,70 38,62 14,62 20,54 6,42 22,40 18,28 34,36 32,16 42,22"/></symbol>
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612222046"></script>
-<script src="app.js?v=202612222046"></script>
+<script src="config.js?v=202612222052"></script>
+<script src="app.js?v=202612222052"></script>
 </body>
 </html>
