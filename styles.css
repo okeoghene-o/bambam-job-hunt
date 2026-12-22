@@ -391,3 +391,20 @@ body{background:var(--bg)}
 .soon-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .soon-role{flex:1 1 220px;min-width:0}
 .small-link{font-size:13px}
+
+/* ---------- job lead cards ---------- */
+.leadlist{display:flex;flex-direction:column;gap:12px}
+.lead{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.lead-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lead-top h3{font-size:16px;font-weight:700;flex:1 1 auto;min-width:0}
+.lead-meta{font-size:13px}
+.lead-money{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lead .why{margin:4px 0 0;font-size:14px}
+.lead-note{margin:0;font-size:13px;max-width:80ch}
+.lead-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lead-actions button{white-space:nowrap}
+.lead-actions .ghost{margin-left:auto}
+button.small.primary{box-shadow:none}
+button.small.primary:active{transform:none}
+#leadsTable .empty{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+@media (max-width:560px){.lead{padding:14px}.lead-actions .ghost{margin-left:0}}

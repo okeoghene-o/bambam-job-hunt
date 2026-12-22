@@ -441,20 +441,25 @@
       box.innerHTML = '<div class="empty"><h3>No new leads right now</h3><p>The daily search adds matching live postings every morning. Each one shows the posted salary and closing date, and a role only counts as 100k+ when the posted range supports it.</p></div>'; return;
     }
     var L = leads.slice().sort(function (a, b) { return (b.fit - a.fit) || String(b.found).localeCompare(String(a.found)) || String(a.closing || '9').localeCompare(String(b.closing || '9')); });
-    box.innerHTML = '<table><thead><tr><th>Fit</th><th>Role</th><th>Track</th><th>Salary</th><th>Closes</th><th>Why it fits</th><th></th></tr></thead><tbody>' + L.map(function (l) {
+    box.innerHTML = '<div class="leadlist">' + L.map(function (l) {
       var cl = '';
-      if (parse(l.closing)) { var left = diff(TODAY, parse(l.closing)); cl = left < 0 ? '<span class="pill bad">Closed</span>' : left <= 3 ? '<span class="pill bad">' + left + ' d left</span>' : ''; }
-      var isNew = l.found === iso(TODAY) ? ' <span class="pill">New today</span>' : '';
+      if (parse(l.closing)) { var left = diff(TODAY, parse(l.closing)); cl = left < 0 ? ' <span class="pill bad">Closed</span>' : left <= 3 ? ' <span class="pill bad">' + (left === 0 ? 'closes today' : left + ' d left') + '</span>' : ''; }
+      var isNew = l.found === iso(TODAY) ? '<span class="pill">New today</span>' : '';
       var u = safeUrl(l.link);
-      return '<tr>' +
-        '<td data-l="Fit">' + (fitPill(l.fit) || '<span class="sub">—</span>') + '<div class="sub">Found ' + fmt(l.found) + '</div>' + isNew + '</td>' +
-        '<td class="wide"><b>' + esc(l.role) + '</b><div class="sub">' + esc(l.employer) + (l.location ? ' · ' + esc(l.location) : '') + '</div>' + (u ? '<div class="sub"><a href="' + esc(u) + '" target="_blank" rel="noopener">Posting ↗</a>' + (l.source ? ' · ' + esc(l.source) : '') + '</div>' : '') + '</td>' +
-        '<td class="sub" data-l="Track">' + esc(l.track) + '</td>' +
-        '<td data-l="Salary"><div style="font-size:13px">' + (esc(l.salary) || '<span class="sub">Not posted</span>') + '</div>' + s100pill(l.s100) + '</td>' +
-        '<td data-l="Closes">' + (fmt(l.closing) || '<span class="sub">—</span>') + (cl ? '<div>' + cl + '</div>' : '') + '</td>' +
-        '<td class="sub wide" data-l="Why it fits">' + (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + (esc(l.note) || (l.why ? '' : '—')) + '</td>' +
-        '<td class="wide"><div class="flags"><button class="small primary" type="button" data-lead-add="' + esc(l.id) + '">Add to applications</button><button class="small" type="button" data-lead-prep="' + esc(l.id) + '">Prep with Claude</button><button class="small" type="button" data-lead-dis="' + esc(l.id) + '">Dismiss</button></div></td></tr>';
-    }).join('') + '</tbody></table>';
+      var meta = [esc(l.employer), l.location ? esc(l.location) : '', l.closing ? 'Closes ' + fmt(l.closing) : 'No closing date', 'Found ' + fmt(l.found)].filter(Boolean).join(' · ');
+      return '<article class="lead">' +
+        '<div class="lead-top">' + (fitPill(l.fit) || '') + '<h3>' + esc(l.role) + '</h3>' + isNew + '</div>' +
+        '<div class="lead-meta sub">' + meta + cl + '</div>' +
+        '<div class="lead-money">' + (esc(l.salary) || '<span class="sub">Salary not posted</span>') + ' ' + s100pill(l.s100) + '<span class="sub"> · ' + esc(l.track) + '</span></div>' +
+        (l.why ? '<p class="why">' + esc(l.why) + '</p>' : '') +
+        (l.note ? '<p class="lead-note sub">' + esc(l.note) + '</p>' : '') +
+        '<div class="lead-actions">' +
+          '<button class="small primary" type="button" data-lead-add="' + esc(l.id) + '">Add to applications</button>' +
+          '<button class="small" type="button" data-lead-prep="' + esc(l.id) + '">Prep with Claude</button>' +
+          (u ? '<a class="small-link" href="' + esc(u) + '" target="_blank" rel="noopener">Posting ↗</a>' : '') +
+          '<button class="small ghost" type="button" data-lead-dis="' + esc(l.id) + '">Dismiss</button>' +
+        '</div></article>';
+    }).join('') + '</div>';
   }
   async function setLeadStatus(id, status) {
     var r;
