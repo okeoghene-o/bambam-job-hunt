@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=202612221228">
+<link rel="stylesheet" href="styles.css?v=202612221230">
 <script>try{var p=localStorage.getItem('bbh-palette');if(p&&p!=='bubblegum')document.documentElement.dataset.palette=p}catch(e){}</script>
 </head>
 <body>
@@ -108,26 +108,19 @@
 
   <section class="hero" aria-label="Welcome">
     <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>
-    <svg class="leaf two" viewBox="0 0 100 100" aria-hidden="true"><use href="#leaf"/></svg>
-    <svg class="spark" style="top:18px;left:46%" viewBox="0 0 20 20" aria-hidden="true"><use href="#spark"/></svg>
-    <svg class="spark s2" style="bottom:22px;left:38%" viewBox="0 0 20 20" aria-hidden="true"><use href="#spark"/></svg>
-    <svg class="spark s3" style="top:30px;right:30%" viewBox="0 0 20 20" aria-hidden="true"><use href="#spark"/></svg>
     <div class="hero-main">
       <div class="hello"><img id="heroPhoto" class="avatar" alt="" hidden><h1 id="greet">Hello, Bambam</h1></div>
-      <div class="hero-line" id="heroLine">CAD 100,000+ role in Canada, starting by February.</div>
-      <div class="chips" id="heroChips"></div>
-      <button type="button" class="hype" id="hype" aria-live="polite" title="Tap for another push">
-        <svg class="hype-buddy" id="hypeSvg" viewBox="0 0 120 140" aria-hidden="true"><use href="#buddy-cheer"/></svg>
-        <img class="hype-buddy hype-img" id="hypeImg" alt="" hidden>
-        <span class="bubble"><span class="who">The cheer squad</span><span id="hypeText">This one's for you, Bambam.</span></span>
-      </button>
+      <p class="hero-line" id="heroLine">CAD 100,000+ role in Canada, starting by April.</p>
     </div>
-    <div class="hero-side">
-      <div class="count"><b id="daysLeft">0</b><span>days to<br>1 April</span></div>
-      <div class="ring" id="ringApps"></div>
-      <div class="ring" id="ringOut"></div>
-    </div>
+    <div class="count"><b id="daysLeft">0</b><span>days to 1 April</span></div>
   </section>
+
+  <button type="button" class="hype" id="hype" aria-live="polite" title="Tap for another push">
+    <svg class="hype-buddy" id="hypeSvg" viewBox="0 0 120 140" aria-hidden="true"><use href="#buddy-cheer"/></svg>
+    <img class="hype-buddy hype-img" id="hypeImg" alt="" hidden>
+    <span class="bubble"><span id="hypeText">This one's for you, Bambam.</span></span>
+    <span class="hype-next" aria-hidden="true">Tap for more</span>
+  </button>
 
   <section class="stats" id="stats" aria-label="Key numbers"></section>
 
@@ -152,7 +145,6 @@
         <button class="primary" id="addBtn" type="button">Add role</button>
       </div>
     </div>
-    <div class="pipe" id="pipe" aria-label="Pipeline"></div>
     <div id="appsBoard" class="board"></div>
     <div class="scroll rt" id="appsTable" hidden></div>
   </section>
@@ -316,7 +308,7 @@
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612221228"></script>
-<script src="app.js?v=202612221228"></script>
+<script src="config.js?v=202612221230"></script>
+<script src="app.js?v=202612221230"></script>
 </body>
 </html>

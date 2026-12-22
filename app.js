@@ -189,25 +189,15 @@
     var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), ph = phaseOf(n), r = weekRange(n);
     var tA = parseInt(ph.apps, 10), tO = parseInt(ph.out, 10);
     var doneA = appsIn(r[0], r[1]); var wk = state.weeks['W' + n] || {}; var doneO = wk.out || 0;
-    ring($('ringApps'), doneA, tA, 'Applications', '--accent');
-    ring($('ringOut'), doneO, tO, 'Outreach', '--lilac');
     var offers = state.apps.filter(function (a) { return a.status === 'Offer'; }).length;
     var ivs = state.apps.filter(function (a) { return a.status === 'Interview'; }).length;
     var line;
     if (offers) line = 'You have ' + offers + ' offer' + (offers > 1 ? 's' : '') + ' on the table. Time to compare and negotiate.';
     else if (cur < 1) line = 'Fresh start on Monday 21 December. Log the roles already sent so the follow-ups start working.';
     else if (cur > 13) line = 'The 13-week plan has finished. Keep logging roles; the board and follow-ups still work.';
-    else if (doneA >= tA) line = 'Week ' + n + ' target hit: ' + doneA + ' applications. Lovely work. Put the extra time into outreach.';
-    else line = 'Week ' + n + ': ' + doneA + ' application' + (doneA === 1 ? '' : 's') + ' so far. ' + (tA - doneA) + ' more to reach ' + tA + '.';
-    if (ivs && !offers) line += ' ' + ivs + ' interview' + (ivs > 1 ? 's' : '') + ' in play.';
+    else if (doneA >= tA) line = 'Week ' + n + ' of 13 · target hit. Lovely work – put the extra time into outreach.';
+    else line = 'Week ' + n + ' of 13 · ' + (tA - doneA) + ' more application' + (tA - doneA === 1 ? '' : 's') + ' to hit this week\'s target.';
     $('heroLine').textContent = line;
-    var st = streak(), due = followDue(), chips = '';
-    chips += st ? '<span class="chip gold">Streak <b>' + st + '</b> week' + (st === 1 ? '' : 's') + ' on target</span>' : '<span class="chip gold">Week <b>' + n + '</b> of 13</span>';
-    if (due) chips += '<span class="chip">Follow-ups due <b>' + due + '</b></span>';
-    if (state.wins.length) chips += '<span class="chip">Wins <b>' + state.wins.length + '</b></span>';
-    var newToday = leads.filter(function (l) { return l.found === iso(TODAY); }).length;
-    if (newToday) chips += '<a class="chip" href="#leads">New job leads today <b>' + newToday + '</b></a>';
-    $('heroChips').innerHTML = chips;
     var ph = $('heroPhoto');
     if (state.photo) { ph.src = state.photo; ph.hidden = false; ph.alt = 'Bambam'; } else { ph.hidden = true; ph.removeAttribute('src'); }
     $('photoRemove').hidden = !state.photo;
@@ -264,18 +254,26 @@
 
   /* ---------- stats ---------- */
   function renderStats() {
-    var A = state.apps;
-    var sent = A.filter(function (a) { return a.applied; }).length;
-    var active = A.filter(function (a) { return ACTIVE.indexOf(a.status) > -1; }).length;
-    var interviews = A.filter(function (a) { return a.status === 'Interview' || a.status === 'Offer'; }).length;
-    var offers = A.filter(function (a) { return a.status === 'Offer'; }).length;
+    var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), ph = phaseOf(n), r = weekRange(n);
+    var tA = parseInt(ph.apps, 10), tO = parseInt(ph.out, 10);
+    var doneA = appsIn(r[0], r[1]), doneO = (state.weeks['W' + n] || {}).out || 0;
+    var iv = state.apps.filter(function (a) { return a.status === 'Interview' || a.status === 'Offer'; }).length;
+    var offers = state.apps.filter(function (a) { return a.status === 'Offer'; }).length;
     var due = followDue();
-    var items = [[sent, 'Applications sent'], [active, 'In progress'], [interviews, 'At interview or later'], [offers, 'Offers'], [due, 'Follow-ups due', due > 0]];
-    $('stats').innerHTML = items.map(function (i) { return '<div class="stat' + (i[2] ? ' alert' : '') + '"><b>' + i[0] + '</b><span>' + i[1] + '</span></div>'; }).join('');
+    function tile(num, of, label, cls, pct) {
+      return '<div class="stat' + (cls ? ' ' + cls : '') + '"><b>' + num + (of != null ? '<small>/' + of + '</small>' : '') + '</b><span>' + label + '</span>' +
+        (pct != null ? '<i class="meter"><i style="width:' + Math.min(100, Math.round(pct * 100)) + '%"></i></i>' : '') + '</div>';
+    }
+    $('stats').innerHTML =
+      tile(doneA, tA, 'Applications this week', '', tA ? doneA / tA : 0) +
+      tile(doneO, tO, 'Outreach this week', '', tO ? doneO / tO : 0) +
+      tile(iv, null, offers ? 'Interviews · ' + offers + ' offer' + (offers > 1 ? 's' : '') : 'Interviews', '') +
+      tile(due, null, 'Follow-ups due', due ? 'alert' : '');
   }
 
   /* ---------- pipeline ---------- */
   function renderPipe() {
+    if (!$('pipe')) return;
     var st = ['Interested', 'Applied', 'Screening / assessment', 'Interview', 'Offer'];
     var cnt = st.map(function (s) { return state.apps.filter(function (a) { return a.status === s; }).length; });
     var closed = state.apps.filter(function (a) { return CLOSED.indexOf(a.status) > -1; }).length;
