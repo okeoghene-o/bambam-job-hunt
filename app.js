@@ -372,6 +372,33 @@
   });
   boardEl.addEventListener('change', function (e) { if (e.target.dataset.st) moveTo(e.target.dataset.st, e.target.value); });
 
+  /* ---------- apply soon: anything closing in the next 3 days ---------- */
+  function renderSoon() {
+    var box = $('soon'), items = [];
+    state.apps.forEach(function (a) {
+      if (a.status !== 'Interested' || !parse(a.closing)) return;
+      var d = diff(TODAY, parse(a.closing)); if (d >= 0 && d <= 3) items.push({ d: d, role: a.role, employer: a.employer, link: a.link, appId: a.id });
+    });
+    leads.forEach(function (l) {
+      if (!parse(l.closing)) return;
+      var d = diff(TODAY, parse(l.closing)); if (d >= 0 && d <= 3) items.push({ d: d, role: l.role, employer: l.employer, link: l.link, leadId: l.id });
+    });
+    if (!items.length) { box.hidden = true; box.innerHTML = ''; return; }
+    items.sort(function (a, b) { return a.d - b.d; });
+    box.hidden = false;
+    box.innerHTML = '<div class="soon-head"><b>Apply soon</b><span class="sub">Closing in the next 3 days</span></div>' + items.map(function (it) {
+      var u = safeUrl(it.link);
+      return '<div class="soon-item"><span class="pill bad">' + (it.d === 0 ? 'Today' : it.d === 1 ? 'Tomorrow' : it.d + ' days') + '</span>' +
+        '<span class="soon-role"><b>' + esc(it.role) + '</b> <span class="sub">' + esc(it.employer) + (it.leadId ? ' · job lead' : '') + '</span></span>' +
+        (u ? '<a class="small-link" href="' + esc(u) + '" target="_blank" rel="noopener">Posting ↗</a>' : '') +
+        (it.leadId ? '<button class="small" type="button" data-lead-prep="' + esc(it.leadId) + '">Prep with Claude</button>' : '<button class="small" type="button" data-edit="' + esc(it.appId) + '">Open</button>') + '</div>';
+    }).join('');
+  }
+  $('soon').addEventListener('click', function (e) {
+    var t = e.target.closest('button[data-lead-prep]'); if (!t) return;
+    var l = leads.find(function (x) { return x.id === t.dataset.leadPrep; }); if (l) copyToClaude(leadPrepPrompt(l), t);
+  });
+
   /* ---------- job leads ---------- */
   async function loadLeads() {
     var r;
@@ -391,7 +418,7 @@
       state.apps.forEach(function (a) { seen[dupKey(a)] = 1; });
       leads = leads.filter(function (l) { var k = dupKey(l); if (seen[k]) return false; seen[k] = 1; return true; });
     }
-    renderLeads(); renderHero();
+    renderLeads(); renderHero(); renderSoon();
   }
   function dupKey(x) {
     var norm = function (t) { return String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); };
@@ -426,7 +453,7 @@
         '<td data-l="Salary"><div style="font-size:13px">' + (esc(l.salary) || '<span class="sub">Not posted</span>') + '</div>' + s100pill(l.s100) + '</td>' +
         '<td data-l="Closes">' + (fmt(l.closing) || '<span class="sub">—</span>') + (cl ? '<div>' + cl + '</div>' : '') + '</td>' +
         '<td class="sub wide" data-l="Why it fits">' + (l.why ? '<div class="why">' + esc(l.why) + '</div>' : '') + (esc(l.note) || (l.why ? '' : '—')) + '</td>' +
-        '<td class="wide"><div class="flags"><button class="small primary" type="button" data-lead-add="' + esc(l.id) + '">Add to applications</button><button class="small" type="button" data-lead-dis="' + esc(l.id) + '">Dismiss</button></div></td></tr>';
+        '<td class="wide"><div class="flags"><button class="small primary" type="button" data-lead-add="' + esc(l.id) + '">Add to applications</button><button class="small" type="button" data-lead-prep="' + esc(l.id) + '">Prep with Claude</button><button class="small" type="button" data-lead-dis="' + esc(l.id) + '">Dismiss</button></div></td></tr>';
     }).join('') + '</tbody></table>';
   }
   async function setLeadStatus(id, status) {
@@ -436,6 +463,7 @@
   }
   $('leadsTable').addEventListener('click', async function (e) {
     var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.leadPrep) { var lp = leads.find(function (x) { return x.id === t.dataset.leadPrep; }); if (lp) copyToClaude(leadPrepPrompt(lp), t); return; }
     var id = t.dataset.leadAdd || t.dataset.leadDis; if (!id) return;
     var l = leads.find(function (x) { return x.id === id; }); if (!l) return;
     t.disabled = true;
@@ -448,7 +476,7 @@
     } else {
       if (!(await setLeadStatus(id, 'dismissed'))) { t.disabled = false; saveEl.textContent = 'Couldn\'t dismiss that lead – try again'; return; }
       leads = leads.filter(function (x) { return x.id !== id; });
-      renderLeads(); renderHero();
+      renderLeads(); renderHero(); renderSoon();
     }
   });
 
@@ -482,6 +510,16 @@
     return 'Help me prepare for this interview. ' + CANDIDATE + '\n\n' + roleText(a) + (a.prep ? '\nMy prep notes so far: ' + a.prep : '') + '\n\n' +
       'Please:\n1. If you can open the posting link, read it; if not, ask me to paste the job ad.\n2. List the 8 questions I\'m most likely to be asked, based on the role\'s essential criteria.\n3. For each, say which of my stories below fits best (by number), or tell me a story is missing.\n4. Suggest 3 smart questions for me to ask them.\n5. Then offer to run a mock interview, one question at a time, with honest feedback.\n\n' +
       'Use only my real experience and the stories below. Don\'t invent facts about me.\n\nMy stories:\n' + stories;
+  }
+  function leadPrepPrompt(l) {
+    var stories = state.stories.length ? state.stories.map(function (st, i) { return '[' + (i + 1) + '] ' + storyText(st); }).join('\n\n') : '(none saved yet)';
+    return 'Help me apply for this job. ' + CANDIDATE + '\n\n' +
+      'Role: ' + l.role + '\nEmployer: ' + l.employer + (l.location ? '\nLocation: ' + l.location : '') + (l.salary ? '\nPosted salary: ' + l.salary : '') + (l.closing ? '\nCloses: ' + l.closing : '') + '\nPosting: ' + safeUrl(l.link) + (l.note ? '\nNotes: ' + l.note : '') + '\n\n' +
+      'Please:\n1. Open the posting if you can; if not, ask me to paste the job ad. List its essential and asset qualifications.\n' +
+      '2. Ask me to paste my CV, then show each essential qualification with my matching evidence, and flag any gaps honestly.\n' +
+      '3. Draft a one-page cover letter (about 350 words, Canadian English) using only my real experience.\n' +
+      '4. If it\'s a government posting with screening questions, draft an answer to each in STAR format (situation, task, action, result), 150–250 words each, using my stories below where they fit.\n\n' +
+      'Never invent experience, numbers, dates or qualifications. If something is missing, ask me instead.\n\nMy stories:\n' + stories;
   }
   function coverPrompt(a) {
     return 'Help me write a tailored cover letter for this role. ' + CANDIDATE + '\n\n' + roleText(a) + '\n\n' +
@@ -667,7 +705,7 @@
   }
   window.addEventListener('hashchange', route);
 
-  function renderAll() { applyMode(); renderHero(); renderStats(); renderApps(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+  function renderAll() { applyMode(); renderHero(); renderStats(); renderApps(); renderSoon(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
 
   /* ---------- bright / dark ---------- */
   // state.mode2: 'light' | 'dark'; unset = follow the device. (state.mode is the employed/not-employed hours toggle.)

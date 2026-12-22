@@ -31,6 +31,9 @@ In this repo: **Settings → Pages → Build and deployment → Source: Deploy f
 1. After Bambam's account exists, open **SQL Editor → New query**, paste everything in [`supabase/leads.sql`](supabase/leads.sql), and click **Run**.
 2. The result shows a **feed_token** linked to her email. Give that token to the daily search (it can only add job leads and list links she has already seen; it can't read or change anything else).
 
+### 6. Switch on the Sunday check-in
+Open **SQL Editor → New query**, paste everything in [`supabase/summary.sql`](supabase/summary.sql), and click **Run**. It lets the weekly check-in read her numbers (roles, statuses and dates, weekly plan figures, win dates and job leads) with the same feed token. It can't change anything and never sees her notes, stories or photo.
+
 ## Using it on a phone
 Open the address in Safari (iPhone) or Chrome (Android) and choose **Add to Home Screen**. It opens like an app.
 
@@ -44,3 +47,4 @@ Open the address in Safari (iPhone) or Chrome (Android) and choose **Add to Home
 - `config.js` – Supabase connection details
 - `supabase/schema.sql` – database table and access rules
 - `supabase/leads.sql` – job leads table and the daily search's limited access
+- `supabase/summary.sql` – read-only weekly numbers for the Sunday check-in
