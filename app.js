@@ -28,8 +28,7 @@
     if (d.weeks && typeof d.weeks === 'object' && !Array.isArray(d.weeks)) out.weeks = d.weeks;
     out.mode = d.mode === 'emp' ? 'emp' : 'free';
     if (typeof d.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo) && d.photo.length < 400000) out.photo = d.photo;
-    var PALS = ['bubblegum', 'strawberry', 'lavender', 'peach', 'blueberry'];
-    if (PALS.indexOf(d.palette) > -1) out.palette = d.palette;
+    if (d.mode2 === 'light' || d.mode2 === 'dark') out.mode2 = d.mode2;
     if (typeof d.mascot === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.mascot) && d.mascot.length < 400000) out.mascot = d.mascot;
     out.view = d.view === 'table' ? 'table' : 'board';
     out.planStart = '2026-12-21';
@@ -656,20 +655,22 @@
   }
   window.addEventListener('hashchange', route);
 
-  function renderAll() { applyPalette(); renderHero(); renderStats(); renderApps(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+  function renderAll() { applyMode(); renderHero(); renderStats(); renderApps(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
 
-  /* ---------- colour theme ---------- */
-  function applyPalette() {
-    var p = state.palette || 'bubblegum';
-    if (p === 'bubblegum') delete document.documentElement.dataset.palette; else document.documentElement.dataset.palette = p;
-    try { localStorage.setItem('bbh-palette', p); } catch (e) { }
-    document.querySelectorAll('.swatch').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pal === p); });
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b8336a';
+  /* ---------- bright / dark ---------- */
+  // state.mode2: 'light' | 'dark'; unset = follow the device. (state.mode is the employed/not-employed hours toggle.)
+  function applyMode() {
+    var m = state.mode2;
+    if (m) document.documentElement.dataset.mode = m; else delete document.documentElement.dataset.mode;
+    try { if (m) localStorage.setItem('bbh-mode', m); else localStorage.removeItem('bbh-mode'); } catch (e) { }
+    var dark = m ? m === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.mode === 'dark') === dark); });
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fcf6fa';
   }
-  $('swatches').addEventListener('click', function (e) {
-    var b = e.target.closest('.swatch'); if (!b) return;
-    state.palette = b.dataset.pal; applyPalette(); save();
+  $('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.mode2 = b.dataset.mode; applyMode(); save();
   });
 
   /* ---------- photo ---------- */

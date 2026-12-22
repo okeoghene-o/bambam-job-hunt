@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=202612221230">
-<script>try{var p=localStorage.getItem('bbh-palette');if(p&&p!=='bubblegum')document.documentElement.dataset.palette=p}catch(e){}</script>
+<link rel="stylesheet" href="styles.css?v=202612221232">
+<script>try{var m=localStorage.getItem('bbh-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
 </head>
 <body>
 
@@ -83,13 +83,10 @@
         <summary>Account</summary>
         <div class="menu">
           <div class="sub" id="acctEmail"></div>
-          <div class="label">Colours</div>
-          <div class="swatches" id="swatches" role="group" aria-label="Colour theme">
-            <button type="button" class="swatch" data-pal="bubblegum" aria-label="Bubblegum" title="Bubblegum" style="--a:#e05a96;--b:#8b6bc0"></button>
-            <button type="button" class="swatch" data-pal="strawberry" aria-label="Strawberry milk" title="Strawberry milk" style="--a:#e65b7d;--b:#f29a72"></button>
-            <button type="button" class="swatch" data-pal="lavender" aria-label="Lavender dream" title="Lavender dream" style="--a:#8a5fd6;--b:#e070ad"></button>
-            <button type="button" class="swatch" data-pal="peach" aria-label="Peach and mint" title="Peach and mint" style="--a:#ec7a5c;--b:#47b39b"></button>
-            <button type="button" class="swatch" data-pal="blueberry" aria-label="Blueberry sky" title="Blueberry sky" style="--a:#5b82e0;--b:#c463b3"></button>
+          <div class="label">Background</div>
+          <div class="modes" id="modes" role="group" aria-label="Background">
+            <button type="button" data-mode="light">Bright</button>
+            <button type="button" data-mode="dark">Dark</button>
           </div>
           <label class="filebtn" id="photoAddLabel">Add your photo<input type="file" id="photoFile" accept="image/*"></label>
           <button type="button" id="photoRemove" hidden>Remove photo</button>
@@ -308,7 +305,7 @@
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612221230"></script>
-<script src="app.js?v=202612221230"></script>
+<script src="config.js?v=202612221232"></script>
+<script src="app.js?v=202612221232"></script>
 </body>
 </html>

@@ -8,11 +8,17 @@
   --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-mode="light"]){
   --bg:#1a1219;--surface:#241a23;--ink:#f4e9f2;--muted:#baa5b8;--line:#3b2c39;
   --accent:#f08cba;--accent-ink:#2a0f1c;--accent-soft:#4a2236;
   --lilac:#c6abee;--lilac-soft:#2f2441;--gold:#f0c45e;--gold-soft:#3a2e14;
   --warn:#e2a456;--warn-soft:#382a16;--bad:#f0877d;--bad-soft:#3d1d1a;--good:#8ccb99;--good-soft:#1c3323;color-scheme:dark}}
+:root[data-mode="dark"]{
+  --bg:#1a1219;--surface:#241a23;--ink:#f4e9f2;--muted:#baa5b8;--line:#3b2c39;
+  --accent:#f08cba;--accent-ink:#2a0f1c;--accent-soft:#4a2236;
+  --lilac:#c6abee;--lilac-soft:#2f2441;--gold:#f0c45e;--gold-soft:#3a2e14;
+  --warn:#e2a456;--warn-soft:#382a16;--bad:#f0877d;--bad-soft:#3d1d1a;--good:#8ccb99;--good-soft:#1c3323;color-scheme:dark}
+:root[data-mode="light"]{color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;
@@ -266,18 +272,6 @@ label input,label select,label textarea{font:inherit;font-weight:400;color:var(-
 a.chip{text-decoration:none}
 a.chip:hover{background:var(--accent-soft)}
 
-/* ---------- colour themes (Bubblegum is the base above) ---------- */
-:root[data-palette="strawberry"]{--bg:#fff6f4;--line:#f6dcd8;--muted:#7d5f63;--accent:#c73a60;--accent-ink:#fff;--accent-soft:#ffe1e8;--lilac:#c2552f;--lilac-soft:#ffe7dc}
-:root[data-palette="lavender"]{--bg:#f8f5ff;--line:#e5dcf5;--muted:#6c6283;--accent:#6f45b8;--accent-ink:#fff;--accent-soft:#ece3ff;--lilac:#b0407f;--lilac-soft:#fbe3f1}
-:root[data-palette="peach"]{--bg:#fff8f2;--line:#f3e0d3;--muted:#76645a;--accent:#c4513a;--accent-ink:#fff;--accent-soft:#ffe5da;--lilac:#23796a;--lilac-soft:#d9f2ea}
-:root[data-palette="blueberry"]{--bg:#f5f8ff;--line:#dce4f5;--muted:#5d6782;--accent:#3a62c4;--accent-ink:#fff;--accent-soft:#e1eaff;--lilac:#9b3f8c;--lilac-soft:#f6e1f2}
-@media (prefers-color-scheme:dark){
-  :root[data-palette="strawberry"]{--bg:#1c1214;--line:#3d2a2e;--muted:#c0a4a9;--accent:#ff8fab;--accent-ink:#2b0d16;--accent-soft:#4a2230;--lilac:#ffae8a;--lilac-soft:#43281f}
-  :root[data-palette="lavender"]{--bg:#16121f;--line:#352c48;--muted:#b3a8cc;--accent:#c4a8ff;--accent-ink:#1d1235;--accent-soft:#33274f;--lilac:#f39ccc;--lilac-soft:#45233a}
-  :root[data-palette="peach"]{--bg:#1b1411;--line:#3d2e27;--muted:#c2ada2;--accent:#ffa287;--accent-ink:#2e120a;--accent-soft:#4a2a20;--lilac:#7fdcc4;--lilac-soft:#1d3a33}
-  :root[data-palette="blueberry"]{--bg:#11141d;--line:#2a3247;--muted:#a6b0c8;--accent:#8fb0ff;--accent-ink:#0f1a36;--accent-soft:#22304f;--lilac:#ee9be0;--lilac-soft:#40243c}
-}
-
 /* ---------- cuter details ---------- */
 button,.tabs a,.acct summary{transition:transform .12s ease,box-shadow .12s ease,background .2s}
 button.primary{box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 70%,#000)}
@@ -304,10 +298,10 @@ button:not(.ghost):not(.link):hover{transform:translateY(-1px)}
 .hero .spark.s3{animation-delay:1.6s;width:18px;height:18px;fill:var(--accent);opacity:.35}
 @keyframes twinkle{0%,100%{transform:scale(.6) rotate(0)}50%{transform:scale(1.1) rotate(20deg)}}
 
-/* ---------- colour picker ---------- */
-.swatches{display:flex;gap:8px;padding:2px 6px 6px;flex-wrap:wrap}
-.swatch{width:30px;height:30px;border-radius:50%;padding:0;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
-.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+/* ---------- bright / dark picker ---------- */
+.modes{display:flex;gap:6px;padding:2px 6px 6px}
+.modes button{flex:1;font-size:13px;padding:6px 10px}
+.modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .menu .label{font-size:12px;font-weight:700;color:var(--muted);padding:6px 6px 0}
 
 /* ---------- copy-to-Claude ---------- */
