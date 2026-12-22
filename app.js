@@ -20,11 +20,11 @@
   var leadsStatus = 'idle';  // idle | ok | missing | error
 
   /* ---------- helpers ---------- */
-  function blank() { return { apps: [], weeks: {}, mode: 'free', view: 'board', wins: [], stories: [] }; }
+  function blank() { return { apps: [], weeks: {}, mode: 'free', view: 'board', wins: [], stories: [], outreach: [] }; }
   function normalize(d) {
     d = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
     var out = blank();
-    ['apps', 'wins', 'stories'].forEach(function (k) { if (Array.isArray(d[k])) out[k] = d[k].filter(function (x) { return x && typeof x === 'object'; }); });
+    ['apps', 'wins', 'stories', 'outreach'].forEach(function (k) { if (Array.isArray(d[k])) out[k] = d[k].filter(function (x) { return x && typeof x === 'object'; }); });
     if (d.weeks && typeof d.weeks === 'object' && !Array.isArray(d.weeks)) out.weeks = d.weeks;
     out.mode = d.mode === 'emp' ? 'emp' : 'free';
     if (typeof d.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d.photo) && d.photo.length < 400000) out.photo = d.photo;
@@ -143,6 +143,8 @@
   function phaseOf(n) { for (var i = 0; i < PH.length; i++) if (n >= PH[i].w[0] && n <= PH[i].w[1]) return PH[i]; return PH[PH.length - 1]; }
   function weekRange(n) { var s = addDays(W1, (n - 1) * 7); return [s, addDays(s, 6)]; }
   function appsIn(s, e) { return state.apps.filter(function (a) { var d = parse(a.applied); return d && d >= s && d <= e; }).length; }
+  function loggedIn(s, e) { return state.outreach.filter(function (o) { var d = parse(o.date); return d && d >= s && d <= e; }).length; }
+  function outreachFor(n) { var r = weekRange(n), typed = (state.weeks['W' + n] || {}).out || 0; return Math.max(typed, loggedIn(r[0], r[1])); }
   function currentWeek() { return Math.floor(diff(W1, TODAY) / 7) + 1; }
   function streak() {
     var cur = currentWeek(), st = 0;
@@ -187,7 +189,7 @@
     $('daysLeft').textContent = Math.max(0, diff(TODAY, new Date(2027, 3, 1)));
     var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), ph = phaseOf(n), r = weekRange(n);
     var tA = parseInt(ph.apps, 10), tO = parseInt(ph.out, 10);
-    var doneA = appsIn(r[0], r[1]); var wk = state.weeks['W' + n] || {}; var doneO = wk.out || 0;
+    var doneA = appsIn(r[0], r[1]); var doneO = outreachFor(n);
     var offers = state.apps.filter(function (a) { return a.status === 'Offer'; }).length;
     var ivs = state.apps.filter(function (a) { return a.status === 'Interview'; }).length;
     var line;
@@ -255,7 +257,7 @@
   function renderStats() {
     var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), ph = phaseOf(n), r = weekRange(n);
     var tA = parseInt(ph.apps, 10), tO = parseInt(ph.out, 10);
-    var doneA = appsIn(r[0], r[1]), doneO = (state.weeks['W' + n] || {}).out || 0;
+    var doneA = appsIn(r[0], r[1]), doneO = outreachFor(n);
     var iv = state.apps.filter(function (a) { return a.status === 'Interview' || a.status === 'Offer'; }).length;
     var offers = state.apps.filter(function (a) { return a.status === 'Offer'; }).length;
     var due = followDue();
@@ -318,7 +320,8 @@
     list = list.slice().sort(function (a, b) { return rank(a) - rank(b) || String(a.closing || '9').localeCompare(String(b.closing || '9')); });
     var rows = list.map(function (a) {
       var fl = flags(a).map(function (f) { return '<span class="pill ' + f[0] + '">' + esc(f[1]) + '</span>'; }).join('');
-      var fu = (a.status === 'Applied' && a.applied && !a.followed) ? '<button class="small" type="button" data-fu="' + esc(a.id) + '">Mark followed up</button>' : '';
+      var due = flags(a).some(function (f) { return f[1].indexOf('Follow up due') === 0; });
+      var fu = (a.status === 'Applied' && a.applied && !a.followed) ? (due ? '<button class="small" type="button" data-fucopy="' + esc(a.id) + '">Copy follow-up email</button>' : '') + '<button class="small" type="button" data-fu="' + esc(a.id) + '">Mark followed up</button>' : '';
       var link = postingLink(a);
       return '<tr>' +
         '<td class="wide"><b>' + esc(a.role) + '</b><div class="sub">' + esc(a.employer) + (a.location ? ' · ' + esc(a.location) : '') + '</div>' + (link ? '<div class="sub">' + link + '</div>' : '') + '</td>' +
@@ -348,6 +351,7 @@
         var sel = '<select data-st="' + esc(a.id) + '" aria-label="Move ' + esc(a.role) + '">' + STATUSES.map(function (s) { return '<option' + (s === a.status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>';
         return '<div class="card" draggable="true" data-id="' + esc(a.id) + '"><b>' + esc(a.role) + '</b><span class="sub">' + esc(a.employer) + (a.location ? ' · ' + esc(a.location) : '') + '</span>' +
           '<div class="row">' + s100pill(a.s100) + (c[0] === 'Closed out' ? '<span class="pill flat">' + esc(a.status) + '</span>' : '') + fl + '</div>' +
+          (flags(a).some(function (f) { return f[1].indexOf('Follow up due') === 0; }) ? '<div class="row"><button class="small" type="button" data-fucopy="' + esc(a.id) + '">Copy follow-up email</button><button class="small ghost" type="button" data-fu="' + esc(a.id) + '">Mark done</button></div>' : '') +
           '<div class="row">' + sel + '<button class="small ghost" type="button" data-edit="' + esc(a.id) + '">Edit</button>' + postingLink(a, 'sub') + '</div></div>';
       }).join('') + '</div>';
     }).join('');
@@ -487,7 +491,20 @@
 
   /* ---------- copy to Claude ---------- */
   var CANDIDATE = 'About me: my recent experience is as a Land Analyst with the Government of Alberta, plus earlier work as a Business Analyst and as an Adjudicator. I\'m a permanent resident of Canada looking for a role paying CAD 100,000+ starting around February 2027.';
+  function copyPlain(text, btn, done) {
+    function fallback() {
+      $('copyTitle').textContent = 'Copy this message'; $('copyLede').textContent = 'Your browser didn\'t allow automatic copying. Select all the text below and copy it.';
+      $('copyClaudeLink').hidden = true; $('copyText').value = text; $('copyDlg').showModal(); $('copyText').select();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (btn) { var t = btn.textContent; btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = t; }, 2000); }
+        saveEl.textContent = done || 'Copied – paste it into your message';
+      }, fallback);
+    } else fallback();
+  }
   function copyToClaude(text, btn) {
+    $('copyTitle').textContent = 'Copy this into Claude'; $('copyLede').textContent = 'Your browser didn\'t allow automatic copying. Select all the text below, copy it, then paste it into Claude.'; $('copyClaudeLink').hidden = false;
     var opened = window.open('https://claude.ai/new', '_blank', 'noopener');
     function fallback() { $('copyText').value = text; $('copyDlg').showModal(); $('copyText').select(); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -558,6 +575,54 @@
     copyToClaude(coverPrompt(a), this);
   });
 
+  /* ---------- networking: outreach log and message scripts ---------- */
+  var SCRIPTS = [
+    ['Recruiter', 'Hi [Name],\n\nI\'m based in Canada and looking for my next role at senior level: business analysis, land and regulatory, or tribunal and adjudication work. Most recently I was a Land Analyst with the Government of Alberta, and before that I worked as a Business Analyst and as an Adjudicator.\n\nI\'m open to relocating anywhere in Canada and can start straight away. Are you recruiting for anything like that, or is there a colleague I should speak to? I\'m happy to send my CV.\n\nThanks,\nBambam'],
+    ['Hiring manager (after applying)', 'Hi [Name],\n\nI\'ve just applied for the [Role] position at [Organisation] and wanted to introduce myself. My background combines land analysis with the Government of Alberta, business analysis and adjudication, and [one thing from the posting] stood out to me because [why it matches your experience].\n\nIf it would help, I\'d be glad to have a short call about what you\'re looking for.\n\nBest regards,\nBambam'],
+    ['Former colleague', 'Hi [Name],\n\nI hope you\'re well. I\'m looking for my next role, ideally a senior BA, land/regulatory or adjudication position, anywhere in Canada. If you hear of anything, or know someone I should talk to, I\'d really appreciate an introduction. I\'m happy to return the favour any time.\n\nThanks so much,\nBambam'],
+    ['Alumni or informational chat', 'Hi [Name],\n\nI came across your profile and saw you work in [area] at [Organisation]. I\'m exploring roles in that space and would value 15 minutes of your perspective on how your team hires and what skills matter most. No pressure at all if you\'re busy.\n\nThank you,\nBambam'],
+    ['Thank you after an interview', 'Hi [Name],\n\nThank you for taking the time to meet with me today about the [Role] position. I enjoyed hearing about [something specific from the conversation], and it confirmed my interest in the role. I\'m confident my experience in [relevant skill] would help the team [goal they mentioned].\n\nPlease let me know if you need anything else from me.\n\nBest regards,\nBambam']
+  ];
+  function renderNet() {
+    var cur = currentWeek(), n = Math.max(1, Math.min(cur, 13)), r = weekRange(n);
+    var cnt = loggedIn(r[0], r[1]), target = parseInt(phaseOf(n).out, 10);
+    $('netWeek').textContent = cnt + ' of ' + target + ' logged this week';
+    $('netTab').textContent = 'Networking' + (state.outreach.length ? ' (' + state.outreach.length + ')' : '');
+    var L = state.outreach.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    $('netList').innerHTML = L.length ? '<div class="netlist">' + L.map(function (o) {
+      var fd = parse(o.follow), due = fd && diff(TODAY, fd) <= 0 && !o.followed;
+      return '<div class="netrow"><div class="netmain"><b>' + esc(o.name) + '</b>' + (o.org ? ' <span class="sub">· ' + esc(o.org) + '</span>' : '') +
+        '<div class="sub">' + esc(o.kind || '') + ' · ' + esc(o.channel || '') + ' · ' + fmt(o.date) + (o.follow ? ' · follow up ' + fmt(o.follow) : '') + '</div>' +
+        (o.note ? '<div class="sub">' + esc(o.note) + '</div>' : '') + '</div>' +
+        '<div class="netact">' + (due ? '<span class="pill warn">Follow up due</span><button class="small" type="button" data-net-done="' + esc(o.id) + '">Done</button>' : (o.followed ? '<span class="pill flat">Followed up</span>' : '')) +
+        '<button class="small ghost" type="button" data-net-del="' + esc(o.id) + '">Remove</button></div></div>';
+    }).join('') + '</div>' : '<div class="empty"><h3>No messages logged yet</h3><p>Log every recruiter, hiring manager or contact you message. Your weekly outreach number fills in automatically.</p></div>';
+    if (!$('scripts').children.length) {
+      $('scripts').innerHTML = SCRIPTS.map(function (sc, i) {
+        return '<div class="script"><div class="bar"><b>' + esc(sc[0]) + '</b><button class="small" type="button" data-script="' + i + '">Copy</button></div><p>' + esc(sc[1]).replace(/\n/g, '<br>') + '</p></div>';
+      }).join('');
+    }
+  }
+  $('netForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var o = { id: uid('o'), name: $('n-name').value.trim(), org: $('n-org').value.trim(), kind: $('n-kind').value, channel: $('n-channel').value, date: $('n-date').value || iso(TODAY), follow: $('n-follow').value, note: $('n-note').value.trim() };
+    if (!o.name) { $('n-name').focus(); return; }
+    state.outreach.push(o);
+    ['n-name', 'n-org', 'n-note', 'n-follow', 'n-date'].forEach(function (id) { $(id).value = ''; });
+    commit(false); saveEl.textContent = 'Message logged';
+  });
+  $('tab-net').addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.script) copyPlain(SCRIPTS[+t.dataset.script][1], t);
+    else if (t.dataset.netDel) { state.outreach = state.outreach.filter(function (o) { return o.id !== t.dataset.netDel; }); commit(false); }
+    else if (t.dataset.netDone) { var o = state.outreach.find(function (x) { return x.id === t.dataset.netDone; }); if (o) { o.followed = iso(TODAY); commit(false); } }
+  });
+
+  /* ---------- follow-up email for an application ---------- */
+  function followupText(a) {
+    return 'Subject: Following up on my application – ' + (a.role || 'the role') + '\n\nHi [Name],\n\nI applied for the ' + (a.role || '[Role]') + ' position at ' + (a.employer || '[Organisation]') + (parse(a.applied) ? ' on ' + fmt(a.applied) : '') + ' and wanted to follow up. I\'m still very interested in the role, and my background in land analysis with the Government of Alberta, business analysis and adjudication fits what you\'re looking for.\n\nIs there anything else I can send to help with your review? I\'d welcome the chance to talk about how I could contribute.\n\nThank you for your time,\nBambam';
+  }
+
   /* ---------- prep ---------- */
   function renderPrep() {
     var iv = state.apps.filter(function (a) { return a.status === 'Interview' || a.status === 'Screening / assessment'; }).sort(function (a, b) { return String(a.nextDate || '9').localeCompare(String(b.nextDate || '9')); });
@@ -620,6 +685,7 @@
     var d = t.dataset;
     if (t.id === 'addBtn' || t.hasAttribute('data-add')) openForm(null);
     else if (d.edit) { var ea = findApp(d.edit); if (ea) openForm(ea); }
+    else if (d.fucopy) { var fa = findApp(d.fucopy); if (fa) copyPlain(followupText(fa), t, 'Follow-up copied – paste it into an email, then tap Mark followed up'); }
     else if (d.fu) { var a = findApp(d.fu); if (a) { a.followed = iso(TODAY); commit(false); } }
     else if (d.wdel) { state.wins = state.wins.filter(function (w) { return w.id !== d.wdel; }); commit(false); }
     else if (d.sai) {
@@ -671,7 +737,7 @@
         rows += '<tr><td><b>' + k + '</b><div class="sub">' + fmt(s) + '–' + fmt(e) + '</div></td>' +
           '<td>' + pill + '</td>' +
           '<td>' + cnt + ' <span class="sub">/ ' + p.apps + '</span></td>' +
-          '<td><input class="weekin" type="number" min="0" inputmode="numeric" id="out-' + k + '" aria-label="Outreach sent ' + k + '" value="' + (wk.out != null ? wk.out : '') + '"> <span class="sub">/ ' + p.out + '</span></td>' +
+          '<td><input class="weekin" type="number" min="0" inputmode="numeric" id="out-' + k + '" aria-label="Outreach sent ' + k + '" value="' + (wk.out != null ? wk.out : '') + '" placeholder="' + loggedIn(s, e) + '"> <span class="sub">/ ' + p.out + (loggedIn(s, e) ? ' · ' + loggedIn(s, e) + ' logged' : '') + '</span></td>' +
           '<td><input class="weekin" type="number" min="0" inputmode="numeric" id="int-' + k + '" aria-label="Interviews ' + k + '" value="' + (wk.int != null ? wk.int : '') + '"></td>' +
           '<td><input class="notein" id="note-' + k + '" aria-label="Note ' + k + '" placeholder="One change for next week" value="' + esc(wk.note || '') + '"></td></tr>';
       }
@@ -702,7 +768,7 @@
   $('modeFree').addEventListener('click', function () { state.mode = 'free'; commit(false); });
 
   /* ---------- tabs ---------- */
-  var TABS = ['apps', 'leads', 'prep', 'wins', 'plan', 'week'];
+  var TABS = ['apps', 'leads', 'prep', 'net', 'wins', 'plan', 'week'];
   function route() {
     var t = (location.hash || '#apps').slice(1); if (TABS.indexOf(t) < 0) t = 'apps';
     TABS.forEach(function (x) { $('tab-' + x).hidden = x !== t; });
@@ -710,7 +776,7 @@
   }
   window.addEventListener('hashchange', route);
 
-  function renderAll() { applyMode(); renderHero(); renderStats(); renderApps(); renderSoon(); renderLeads(); renderPrep(); renderWins(); renderPlan(); renderSplit(); }
+  function renderAll() { applyMode(); renderHero(); renderStats(); renderApps(); renderSoon(); renderLeads(); renderPrep(); renderNet(); renderWins(); renderPlan(); renderSplit(); }
 
   /* ---------- bright / dark ---------- */
   // state.mode2: 'light' | 'dark'; unset = follow the device. (state.mode is the employed/not-employed hours toggle.)

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=202612222052">
+<link rel="stylesheet" href="styles.css?v=202612222113">
 <script>try{var m=localStorage.getItem('bbh-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
 </head>
 <body>
@@ -123,6 +123,7 @@
     <a href="#apps" data-tab="apps">Applications</a>
     <a href="#leads" data-tab="leads" id="leadsTab">Job leads</a>
     <a href="#prep" data-tab="prep">Interview prep</a>
+    <a href="#net" data-tab="net" id="netTab">Networking</a>
     <a href="#wins" data-tab="wins" id="winsTab">Wins</a>
     <a href="#plan" data-tab="plan">13-week plan</a>
     <a href="#week" data-tab="week">Weekly split</a>
@@ -173,6 +174,23 @@
       <div class="full actions"><span class="sub" id="storyMode">New story</span><div><button type="button" class="ghost" id="storyCancel" hidden>Cancel edit</button><button type="submit" class="primary">Save story</button></div></div>
     </form>
     <div class="themes" id="storyList"></div>
+  </section>
+
+  <section id="tab-net" class="panel" hidden>
+    <div class="bar"><h2>Outreach log</h2><span class="sub" id="netWeek"></span></div>
+    <form class="note netform" id="netForm">
+      <label>Who<input id="n-name" required placeholder="e.g. Priya, recruiter"></label>
+      <label>Organisation<input id="n-org" placeholder="e.g. Hays, Alberta Energy Regulator"></label>
+      <label>Type<select id="n-kind"><option>Recruiter</option><option>Hiring manager</option><option>Former colleague</option><option>Alumni</option><option>Other</option></select></label>
+      <label>How<select id="n-channel"><option>LinkedIn</option><option>Email</option><option>Phone</option><option>In person</option></select></label>
+      <label>Date<input id="n-date" type="date"></label>
+      <label>Follow up on<input id="n-follow" type="date"></label>
+      <label class="full">Note<input id="n-note" placeholder="What you asked, what they said"></label>
+      <div class="full actions"><span class="sub">Each message logged here counts towards this week's outreach target.</span><button type="submit" class="primary">Log message</button></div>
+    </form>
+    <div id="netList"></div>
+    <div class="bar" style="margin-top:8px"><h2>Message scripts</h2><span class="sub">Copy one, swap the [brackets] for real details, and send it as you.</span></div>
+    <div class="scripts" id="scripts"></div>
   </section>
 
   <section id="tab-wins" class="panel" hidden>
@@ -264,10 +282,10 @@
 
 <dialog id="copyDlg">
   <form method="dialog" class="stack" style="padding:20px">
-    <h2>Copy this into Claude</h2>
-    <p class="sub" style="margin:0">Your browser didn't allow automatic copying. Select all the text below, copy it, then paste it into Claude.</p>
+    <h2 id="copyTitle">Copy this into Claude</h2>
+    <p class="sub" style="margin:0" id="copyLede">Your browser didn't allow automatic copying. Select all the text below, copy it, then paste it into Claude.</p>
     <textarea class="inp" id="copyText" rows="10" readonly></textarea>
-    <div class="actions"><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a><button type="submit" class="primary">Done</button></div>
+    <div class="actions"><a href="https://claude.ai/new" target="_blank" rel="noopener" id="copyClaudeLink">Open Claude ↗</a><button type="submit" class="primary">Done</button></div>
   </form>
 </dialog>
 
@@ -284,7 +302,7 @@
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612222052"></script>
-<script src="app.js?v=202612222052"></script>
+<script src="config.js?v=202612222113"></script>
+<script src="app.js?v=202612222113"></script>
 </body>
 </html>

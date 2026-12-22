@@ -2,8 +2,8 @@
 -- Run once in Supabase: SQL Editor → New query → paste → Run.
 -- It uses the same feed token as the daily job search. With that token, the check-in can
 -- read only what it needs for the weekly numbers: her roles' titles, statuses and dates,
--- the weekly plan numbers, how many wins she logged, and her current job leads.
--- It can't change anything, and it never sees her prep notes, stories, photo or win text.
+-- the weekly plan numbers, the dates of outreach messages and wins she logged, and her current job leads.
+-- It can't change anything, and it never sees her prep notes, stories, photo, win text or who she contacted.
 
 create or replace function public.weekly_summary(feed_token text)
 returns jsonb
@@ -25,6 +25,8 @@ begin
       from jsonb_array_elements(coalesce(t->'apps', '[]'::jsonb)) a), '[]'::jsonb),
     'weeks', coalesce(t->'weeks', '{}'::jsonb),
     'plan_start', coalesce(t->>'planStart', '2026-12-21'),
+    'outreach_dates', coalesce((
+      select jsonb_agg(o->>'date') from jsonb_array_elements(coalesce(t->'outreach', '[]'::jsonb)) o), '[]'::jsonb),
     'win_dates', coalesce((
       select jsonb_agg(w->>'date') from jsonb_array_elements(coalesce(t->'wins', '[]'::jsonb)) w), '[]'::jsonb),
     'leads', coalesce((

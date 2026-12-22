@@ -411,3 +411,16 @@ button.small.primary:active{transform:none}
 
 /* ---------- Bea ---------- */
 .hype .hype-buddy{width:42px;height:42px}
+
+/* ---------- networking ---------- */
+.netform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.netform .full{grid-column:1/-1}
+@media (max-width:700px){.netform{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.netform{grid-template-columns:minmax(0,1fr)}}
+.netlist{display:flex;flex-direction:column;gap:8px}
+.netrow{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.netmain{flex:1 1 260px;min-width:0;font-size:14px}
+.netact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.scripts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.script{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.script p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
